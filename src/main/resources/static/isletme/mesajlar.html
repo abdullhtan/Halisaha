@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesajlar · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri"><h1>Mesajlar</h1></div>
+    <div class="mesaj-duzen">
+      <div class="kart sohbet-listesi" id="sohbetler"></div>
+      <div class="kart konusma">
+        <div class="konusma-baslik" id="konusma-baslik">Bir sohbet seçin</div>
+        <div class="mesaj-akisi" id="akis" aria-live="polite"></div>
+        <form class="mesaj-yaz gizli" id="yaz">
+          <textarea name="icerik" maxlength="2000" placeholder="Mesajınızı yazın (Enter: gönder, Shift+Enter: yeni satır)" aria-label="Mesaj"></textarea>
+          <button type="submit">Gönder</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script src="/js/isletme/mesajlar.js"></script>
+</body>
+</html>

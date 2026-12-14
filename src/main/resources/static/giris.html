@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş · Halı Saha</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="ortala">
+  <div class="giris-kart">
+    <div class="marka"><div class="logo">⚽ Halı Saha</div><div class="ikincil">Randevu sistemi</div></div>
+    <form class="kart" id="giris-formu" novalidate>
+      <h2>Giriş yap</h2>
+      <div class="izgara">
+        <label class="alan">E-posta
+          <input name="eposta" type="email" autocomplete="username" required autofocus>
+        </label>
+        <label class="alan">Şifre
+          <input name="sifre" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Giriş yap</button>
+      </div>
+      <p class="kucuk ikincil" style="margin:1rem 0 0">
+        Halı saha işletmeniz mi var? <a href="/isletme/basvuru.html">İşletme başvurusu yapın</a>
+      </p>
+    </form>
+  </div>
+</div>
+<script src="/js/api.js"></script>
+<script>
+  // Giriş sonrası role göre yönlendirme. Kullanıcı tarafı sayfaları hazır olunca KULLANICI hedefi değiştirilebilir.
+  const HEDEF = { ISLETME: '/isletme/index.html', ADMIN: '/admin/index.html', KULLANICI: '/' };
+
+  function guvenliGeri() {
+    const geri = new URLSearchParams(location.search).get('geri');
+    // Sadece site içi adreslere dön (başka siteye yönlendirmeyi engelle)
+    return geri && geri.startsWith('/') && !geri.startsWith('//') ? geri : null;
+  }
+
+  function yonlendir(rol) {
+    const geri = guvenliGeri();
+    const rolOn = { ISLETME: '/isletme/', ADMIN: '/admin/' };
+    // Geri adresi başka bir rolün sayfasıysa role ait ana sayfaya git
+    const geriUygun = geri && (!Object.values(rolOn).some((on) => geri.startsWith(on)) || geri.startsWith(rolOn[rol] || '#'));
+    location.href = geriUygun ? geri : (HEDEF[rol] || '/');
+  }
+
+  // Zaten giriş yapılmışsa doğrudan yönlendir
+  Api.get('/api/auth/ben').then((ben) => yonlendir(ben.rol)).catch(() => {});
+
+  document.getElementById('giris-formu').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const buton = f.querySelector('button');
+    buton.disabled = true;
+    try {
+      const ben = await Api.post('/api/auth/giris', { eposta: f.eposta.value, sifre: f.sifre.value });
+      yonlendir(ben.rol);
+    } catch (hata) {
+      hataGoster(hata);
+      buton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

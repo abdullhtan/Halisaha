@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İşletme bilgileri · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri"><h1 id="baslik">İşletme bilgileri</h1><span id="durum"></span></div>
+    <form class="kart" id="form" novalidate>
+      <div id="isletme-formu"></div>
+      <div class="form-alt">
+        <button type="submit" id="kaydet">Kaydet</button>
+      </div>
+    </form>
+  </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script src="/js/isletme/isletme-formu.js"></script>
+<script>
+  // ?yeni=1 ise yeni işletme ekleme formu, değilse seçili işletmenin düzenleme formu.
+  Panel.baslat('bilgiler', async (isletme) => {
+    // Hiç işletmesi olmayan sahip de bu sayfada yeni işletme ekler.
+    const yeni = new URLSearchParams(location.search).has('yeni') || !isletme;
+    const mevcut = yeni ? null : isletme;
+    if (yeni) {
+      document.getElementById('baslik').textContent = 'Yeni işletme ekle';
+      document.getElementById('kaydet').textContent = 'Onaya gönder';
+      document.querySelectorAll('#icerik > .uyari').forEach((u) => u.remove());
+      document.getElementById('form').insertAdjacentHTML('afterbegin',
+        '<div class="uyari mavi">Yeni işletme yönetici onayından sonra kullanıcılara görünür.</div>');
+    } else {
+      document.getElementById('durum').innerHTML = durumRozeti(isletme.durum);
+    }
+    const form = await IsletmeFormu.olustur(document.getElementById('isletme-formu'), mevcut);
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const buton = document.getElementById('kaydet');
+      try {
+        const govde = form.deger();
+        buton.disabled = true;
+        if (yeni) {
+          const eklenen = await Api.post('/api/panel/isletmeler', govde);
+          Panel.seciliYap(eklenen.id);
+          location.href = '/isletme/index.html';
+        } else {
+          await Api.put(`/api/panel/isletmeler/${isletme.id}`, govde);
+          bildir(isletme.durum === 'REDDEDILDI' ? 'Bilgiler kaydedildi, başvurunuz tekrar onaya gönderildi.' : 'Bilgiler kaydedildi.');
+          setTimeout(() => location.reload(), 900);
+        }
+      } catch (hata) {
+        hataGoster(hata);
+        buton.disabled = false;
+      }
+    });
+  }, { isletmesiz: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İşletme başvurusu · Halı Saha</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body>
+<div class="ortala">
+  <div class="genis-kart">
+    <div class="marka"><div class="logo">⚽ Halı Saha</div><div class="ikincil">İşletme başvurusu</div></div>
+    <form class="kart" id="basvuru" novalidate>
+      <div class="uyari mavi">Başvurunuz yönetici onayından sonra sitede görünür. Bu sürede panelden sahalarınızı ve fiyatlarınızı hazırlayabilirsiniz.</div>
+
+      <fieldset>
+        <legend>Hesap bilgileri</legend>
+        <div class="form-izgara">
+          <label class="alan">Ad soyad *<input name="adSoyad" maxlength="100" autocomplete="name" required></label>
+          <label class="alan">Cep telefonu<input name="sahipTelefon" maxlength="20" inputmode="tel" autocomplete="tel"></label>
+          <label class="alan">E-posta *<input name="eposta" type="email" maxlength="150" autocomplete="email" required></label>
+          <label class="alan">Şifre * <small>En az 6 karakter</small><input name="sifre" type="password" minlength="6" maxlength="72" autocomplete="new-password" required></label>
+        </div>
+      </fieldset>
+
+      <h2 style="margin-top:1.25rem">İşletme bilgileri</h2>
+      <div id="isletme-formu"></div>
+
+      <div class="form-alt">
+        <a class="buton ikinci" href="/giris.html">Zaten hesabım var</a>
+        <button type="submit">Başvuruyu gönder</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/isletme-formu.js"></script>
+<script>
+  (async () => {
+    const form = await IsletmeFormu.olustur(document.getElementById('isletme-formu'), null);
+    document.getElementById('basvuru').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const buton = f.querySelector('button[type=submit]');
+      try {
+        if (!f.adSoyad.value.trim() || !f.eposta.value.trim()) throw new Error('Ad soyad ve e-posta boş olamaz.');
+        if (f.sifre.value.length < 6) throw new Error('Şifre en az 6 karakter olmalı.');
+        const govde = {
+          sahip: {
+            adSoyad: f.adSoyad.value.trim(),
+            eposta: f.eposta.value.trim(),
+            sifre: f.sifre.value,
+            telefon: f.sahipTelefon.value.trim(),
+          },
+          isletme: form.deger(),
+        };
+        buton.disabled = true;
+        await Api.post('/api/auth/isletme-kayit', govde);
+        location.href = '/isletme/index.html';
+      } catch (hata) {
+        hataGoster(hata);
+        buton.disabled = false;
+      }
+    });
+  })().catch(hataGoster);
+</script>
+</body>
+</html>

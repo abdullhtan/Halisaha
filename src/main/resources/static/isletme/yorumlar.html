@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yorumlar · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri"><h1>Yorumlar</h1></div>
+    <div class="izgara izgara-2">
+      <div class="kart stat">
+        <div class="etiket">Ortalama puan</div>
+        <div class="deger" id="ortalama"></div>
+        <div class="not" id="adet"></div>
+      </div>
+      <div class="kart grafik">
+        <h2>Puan dağılımı</h2>
+        <div id="dagilim"></div>
+      </div>
+    </div>
+    <div class="kart bolum">
+      <h2>Bütün yorumlar</h2>
+      <p class="kucuk ikincil" style="margin-top:-.4rem">Yorumu sadece o işletmeden randevu almış kullanıcılar yazabilir, her randevuya en fazla bir yorum.</p>
+      <div id="liste"></div>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script>
+  Panel.baslat('yorumlar', async (isletme) => {
+    const v = await Api.get(`/api/panel/isletmeler/${isletme.id}/yorumlar`);
+    document.getElementById('ortalama').innerHTML = v.adet
+      ? `${esc(v.ortalama.toFixed(1))} <span class="kucuk">${yildizlar(v.ortalama)}</span>` : '—';
+    document.getElementById('adet').textContent = `${v.adet} yorum`;
+
+    const enBuyuk = Math.max(1, ...Object.values(v.dagilim));
+    const dagilim = document.getElementById('dagilim');
+    dagilim.innerHTML = `<div class="cubuklar">${[5, 4, 3, 2, 1].map((p) => {
+      const adet = v.dagilim[p] || 0;
+      return `<div class="cubuk-satir" data-ipucu="${p} yıldız: ${adet} yorum">
+        <span class="ad">${p} yıldız</span>
+        <span class="cubuk-yol"><span class="cubuk" style="width:${(adet / enBuyuk) * 100}%"></span><span class="kucuk sayi">${adet}</span></span>
+      </div>`;
+    }).join('')}</div>`;
+    ipucuBagla(dagilim);
+
+    document.getElementById('liste').innerHTML = v.yorumlar.length
+      ? v.yorumlar.map((y) => `
+        <div class="yorum">
+          <div class="ust"><strong>${esc(y.kullaniciAd)}</strong>${yildizlar(y.puan)}</div>
+          <div class="kucuk ikincil">${esc(y.saha)} · oynadığı gün ${esc(tarihMetni(y.randevuTarihi))} · ${esc(zamanMetni(y.olusturma))}</div>
+          ${y.yorum ? `<p style="margin:.4rem 0 0;white-space:pre-wrap">${esc(y.yorum)}</p>` : ''}
+        </div>`).join('')
+      : '<p class="bos-durum">Henüz yorum yok.</p>';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fotoğraflar · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri">
+      <h1>Fotoğraflar</h1>
+      <label class="buton" for="dosya" tabindex="0">Fotoğraf yükle</label>
+      <input type="file" id="dosya" accept="image/jpeg,image/png,image/webp" multiple class="gizli">
+    </div>
+    <p class="ikincil kucuk">JPG, PNG ya da WEBP; her biri en fazla 5 MB, toplam en fazla 20 fotoğraf. İlk fotoğraf kapak olarak gösterilir.</p>
+    <div class="fotolar" id="fotolar"></div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script>
+  Panel.baslat('fotograflar', async (isletme) => {
+    async function yukle() {
+      const fotolar = await Api.get(`/api/panel/isletmeler/${isletme.id}/fotograflar`);
+      const kap = document.getElementById('fotolar');
+      kap.innerHTML = fotolar.length
+        ? fotolar.map((f, i) => `
+          <div class="foto">
+            <img src="${esc(f.adres)}" alt="İşletme fotoğrafı ${i + 1}" loading="lazy"
+                 onerror="this.alt='Dosya bulunamadı'; this.removeAttribute('src')">
+            <div class="alt"><span>${i === 0 ? '<strong>Kapak</strong> · ' : ''}${esc(zamanMetni(f.olusturma))}</span>
+              <button type="button" class="tehlike kucuk-buton" data-sil="${f.id}">Sil</button></div>
+          </div>`).join('')
+        : '<div class="kart bos-durum" style="grid-column:1/-1">Henüz fotoğraf yok. Tesisinizin fotoğraflarını yükleyin.</div>';
+      kap.querySelectorAll('[data-sil]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Bu fotoğraf silinsin mi?')) return;
+        try {
+          await Api.sil(`/api/panel/fotograflar/${b.dataset.sil}`);
+          bildir('Fotoğraf silindi.');
+          await yukle();
+        } catch (hata) { hataGoster(hata); }
+      }));
+    }
+
+    const girdi = document.getElementById('dosya');
+    document.querySelector('label[for=dosya]').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girdi.click(); }
+    });
+    girdi.addEventListener('change', async () => {
+      const dosyalar = [...girdi.files];
+      let basarili = 0;
+      for (const dosya of dosyalar) {
+        if (dosya.size > 5 * 1024 * 1024) { bildir(`${dosya.name}: 5 MB'tan büyük.`, 'hata'); continue; }
+        const fd = new FormData();
+        fd.append('dosya', dosya);
+        try {
+          await Api.post(`/api/panel/isletmeler/${isletme.id}/fotograflar`, fd);
+          basarili++;
+        } catch (hata) {
+          bildir(`${dosya.name}: ${hata.message}`, 'hata');
+        }
+      }
+      girdi.value = '';
+      if (basarili) bildir(`${basarili} fotoğraf yüklendi.`);
+      await yukle();
+    });
+
+    await yukle();
+  });
+</script>
+</body>
+</html>

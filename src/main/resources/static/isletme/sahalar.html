@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sahalar · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri"><h1>Sahalar ve fiyatlar</h1></div>
+
+    <form class="kart" id="yeni-saha">
+      <h2>Yeni saha ekle</h2>
+      <div class="filtreler" style="margin:0">
+        <label class="alan">Saha adı<input name="ad" maxlength="100" required placeholder="Örn. Saha 1"></label>
+        <label class="alan">Blok fiyatı (₺)<input name="fiyat" type="number" min="1" step="0.01" required placeholder="800"></label>
+        <button type="submit">Ekle</button>
+      </div>
+      <p class="kucuk ikincil" id="blok-bilgi" style="margin:.75rem 0 0"></p>
+    </form>
+
+    <div class="kart">
+      <h2>Sahalarım</h2>
+      <div class="tablo-kap" id="liste"></div>
+      <p class="kucuk ikincil">Pasif saha kullanıcılara kapanır ama geçmiş randevuları silinmez.
+        Hiç randevusu olmayan bir saha tamamen silinebilir.</p>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script src="/js/isletme/sahalar.js"></script>
+</body>
+</html>

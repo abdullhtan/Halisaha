@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İşletme başvuruları · Yönetici</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<main class="icerik" style="margin:0 auto">
+  <div class="baslik-satiri">
+    <h1>İşletme başvuruları</h1>
+    <div class="takvim-ust">
+      <span class="ikincil kucuk" id="ben"></span>
+      <button type="button" class="ikinci kucuk-buton" id="cikis">Çıkış yap</button>
+    </div>
+  </div>
+  <div class="kart">
+    <div class="filtreler">
+      <label class="alan">Durum
+        <select id="durum">
+          <option value="BEKLEMEDE">Onay bekleyenler</option>
+          <option value="ONAYLI">Onaylılar</option>
+          <option value="REDDEDILDI">Reddedilenler</option>
+          <option value="">Hepsi</option>
+        </select>
+      </label>
+    </div>
+    <div class="tablo-kap" id="liste"></div>
+  </div>
+</main>
+<script src="/js/api.js"></script>
+<script>
+  (async () => {
+    let ben;
+    try {
+      ben = await Api.get('/api/auth/ben');
+    } catch {
+      location.href = '/giris.html?geri=/admin/index.html';
+      return;
+    }
+    if (ben.rol !== 'ADMIN') {
+      document.querySelector('main').innerHTML = '<div class="kart bos-durum">Bu sayfa sadece yöneticiler içindir. <a href="/giris.html">Giriş sayfası</a></div>';
+      return;
+    }
+    document.getElementById('ben').textContent = ben.eposta;
+    document.getElementById('cikis').addEventListener('click', async () => {
+      try { await Api.post('/api/auth/cikis'); } catch { /* yoksay */ }
+      location.href = '/giris.html';
+    });
+
+    const secim = document.getElementById('durum');
+    async function yukle() {
+      const liste = await Api.get('/api/admin/isletmeler' + (secim.value ? `?durum=${secim.value}` : ''));
+      const kap = document.getElementById('liste');
+      kap.innerHTML = liste.length
+        ? `<table><thead><tr><th>İşletme</th><th>Konum</th><th>Sahibi</th><th class="sag">Saha</th><th>Başvuru</th><th>Durum</th><th></th></tr></thead><tbody>
+          ${liste.map((i) => `<tr>
+            <td><strong>${esc(i.ad)}</strong><div class="kucuk ikincil">${esc(i.telefon || '')}</div></td>
+            <td>${esc(i.mahalle)}, ${esc(i.ilce)} / ${esc(i.il)}<div class="kucuk ikincil">${esc(i.adres || '')}</div></td>
+            <td>${esc(i.sahip)}<div class="kucuk ikincil">${esc(i.sahipEposta)} ${esc(i.sahipTelefon || '')}</div></td>
+            <td class="sag sayi">${esc(i.sahaSayisi)}</td>
+            <td>${esc(zamanMetni(i.olusturma))}</td>
+            <td>${durumRozeti(i.durum)}</td>
+            <td class="islem">
+              ${i.durum !== 'ONAYLI' ? `<button type="button" class="kucuk-buton" data-id="${i.id}" data-durum="ONAYLI">Onayla</button>` : ''}
+              ${i.durum !== 'REDDEDILDI' ? `<button type="button" class="tehlike kucuk-buton" data-id="${i.id}" data-durum="REDDEDILDI">Reddet</button>` : ''}
+            </td></tr>`).join('')}
+          </tbody></table>`
+        : '<p class="bos-durum">Bu durumda işletme yok.</p>';
+      kap.querySelectorAll('[data-durum]').forEach((b) => b.addEventListener('click', async () => {
+        try {
+          await Api.post(`/api/admin/isletmeler/${b.dataset.id}/durum`, { durum: b.dataset.durum });
+          bildir(b.dataset.durum === 'ONAYLI' ? 'İşletme onaylandı.' : 'İşletme reddedildi.');
+          await yukle();
+        } catch (hata) { hataGoster(hata); }
+      }));
+    }
+    secim.addEventListener('change', () => yukle().catch(hataGoster));
+    await yukle();
+  })().catch(hataGoster);
+</script>
+</body>
+</html>

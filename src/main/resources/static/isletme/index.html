@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Özet · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri">
+      <h1 id="baslik">Özet</h1>
+      <span class="ikincil" id="bugun"></span>
+    </div>
+
+    <div class="izgara izgara-4" id="kartlar"></div>
+
+    <div class="kart bolum">
+      <div class="baslik-satiri" style="margin-bottom:.5rem">
+        <h2 style="margin:0">Bugünün randevuları</h2>
+        <a href="/isletme/randevular.html">Günlük tabloya git →</a>
+      </div>
+      <div id="bugun-liste"></div>
+    </div>
+
+    <div class="izgara izgara-2 bolum">
+      <div class="kart grafik">
+        <h2>Son 6 ayda aktif randevu sayısı</h2>
+        <div id="aylik"></div>
+      </div>
+      <div class="kart grafik">
+        <h2>Saat bloklarına göre randevular</h2>
+        <p class="kucuk ikincil" style="margin-top:-.4rem">Bütün aktif randevular, bloğun başlangıç saatine göre</p>
+        <div id="saatler"></div>
+      </div>
+    </div>
+
+    <div class="izgara izgara-2 bolum">
+      <div class="kart">
+        <h2>Sahalar</h2>
+        <div class="tablo-kap" id="sahalar"></div>
+      </div>
+      <div class="kart">
+        <h2>En çok randevu alanlar</h2>
+        <p class="kucuk ikincil" style="margin-top:-.4rem">Bugüne kadar en çok randevu alan 10 kullanıcı (iptaller sayılmaz)</p>
+        <div class="tablo-kap" id="musteriler"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script src="/js/isletme/ozet.js"></script>
+</body>
+</html>

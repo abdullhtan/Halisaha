@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Randevular · İşletme paneli</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="panel">
+  <aside class="yan-menu" id="yan-menu"></aside>
+  <main class="icerik" id="icerik">
+    <div class="baslik-satiri"><h1>Randevular</h1></div>
+
+    <div class="sekmeler" role="tablist">
+      <button type="button" class="secili" data-sekme="gunluk" role="tab">Günlük tablo</button>
+      <button type="button" data-sekme="liste" role="tab">Liste ve arama</button>
+    </div>
+
+    <section id="sekme-gunluk">
+      <div class="kart">
+        <div class="baslik-satiri">
+          <div class="takvim-ust">
+            <button type="button" class="ikinci" id="onceki-gun" aria-label="Önceki gün">◀</button>
+            <input type="date" id="gun">
+            <button type="button" class="ikinci" id="sonraki-gun" aria-label="Sonraki gün">▶</button>
+            <button type="button" class="ikinci" id="bugun-dugme">Bugün</button>
+          </div>
+          <strong id="gun-yazi"></strong>
+        </div>
+        <div class="tablo-kap" id="takvim"></div>
+        <div id="uymayan"></div>
+      </div>
+    </section>
+
+    <section id="sekme-liste" class="gizli">
+      <div class="kart">
+        <form class="filtreler" id="filtre">
+          <label class="alan">Başlangıç<input type="date" name="baslangic"></label>
+          <label class="alan">Bitiş<input type="date" name="bitis"></label>
+          <label class="alan">Saha<select name="sahaId"><option value="">Hepsi</option></select></label>
+          <label class="alan">Durum
+            <select name="durum">
+              <option value="">Hepsi</option>
+              <option value="AKTIF">Aktif</option>
+              <option value="KULLANICI_IPTAL">Kullanıcı iptali</option>
+              <option value="ISLETME_IPTAL">İşletme iptali</option>
+            </select>
+          </label>
+          <button type="submit">Listele</button>
+        </form>
+        <p class="kucuk ikincil" id="liste-ozet"></p>
+        <div class="tablo-kap" id="liste"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/isletme/panel.js"></script>
+<script src="/js/isletme/randevular.js"></script>
+</body>
+</html>
