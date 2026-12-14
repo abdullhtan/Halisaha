@@ -40,7 +40,12 @@ public class IsletmeDeposu {
         return jdbc.query(SECIM + " WHERE i.id = ?", IsletmeDeposu::satir, id).stream().findFirst();
     }
 
-    public long ekle(long sahipId, IsletmeIstegi b, int mahalleId) {
+    public boolean mahalleVarMi(int mahalleId) {
+        Integer adet = jdbc.queryForObject("SELECT COUNT(*) FROM mahalleler WHERE id = ?", Integer.class, mahalleId);
+        return adet != null && adet > 0;
+    }
+
+    public long ekle(long sahipId, IsletmeIstegi b) {
         var anahtar = new GeneratedKeyHolder();
         jdbc.update(con -> {
             var ps = con.prepareStatement("""
@@ -54,7 +59,7 @@ public class IsletmeDeposu {
             ps.setString(3, bosIseNull(b.aciklama()));
             ps.setString(4, bosIseNull(b.telefon()));
             ps.setString(5, bosIseNull(b.adres()));
-            ps.setInt(6, mahalleId);
+            ps.setInt(6, b.mahalleId());
             ps.setObject(7, b.enlem(), Types.DECIMAL);
             ps.setObject(8, b.boylam(), Types.DECIMAL);
             ps.setString(9, Saat.sql(Saat.dakika(b.acilisSaati())));
@@ -65,7 +70,7 @@ public class IsletmeDeposu {
         return anahtar.getKey().longValue();
     }
 
-    public void guncelle(long id, IsletmeIstegi b, int mahalleId, String durum) {
+    public void guncelle(long id, IsletmeIstegi b, String durum) {
         jdbc.update("""
                 UPDATE isletmeler
                 SET ad = ?, aciklama = ?, telefon = ?, adres = ?, mahalle_id = ?, enlem = ?, boylam = ?,
@@ -73,7 +78,7 @@ public class IsletmeDeposu {
                 WHERE id = ?
                 """,
                 b.ad().trim(), bosIseNull(b.aciklama()), bosIseNull(b.telefon()), bosIseNull(b.adres()),
-                mahalleId, b.enlem(), b.boylam(),
+                b.mahalleId(), b.enlem(), b.boylam(),
                 Saat.sql(Saat.dakika(b.acilisSaati())), Saat.sql(Saat.dakika(b.kapanisSaati())),
                 b.blokDakika(), durum, id);
     }

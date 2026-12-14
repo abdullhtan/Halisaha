@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -15,15 +16,30 @@ import org.springframework.web.bind.annotation.RestController;
  * GET /api/konum/iller/{ilId}/ilceler
  * GET /api/konum/ilceler/{ilceId}/mahalleler
  * GET /api/konum/mahalleler/{mahalleId}   seçili mahallenin ilçe ve il bilgisi (formu doldurmak için)
+ * GET /api/konum/eslestir?ilId=&ilce=&mahalle=   haritadaki adresi kayıtlarla eşleştir
  */
 @RestController
 @RequestMapping("/api/konum")
 public class KonumController {
 
     private final JdbcTemplate jdbc;
+    private final KonumServisi servis;
 
-    public KonumController(JdbcTemplate jdbc) {
+    public KonumController(JdbcTemplate jdbc, KonumServisi servis) {
         this.jdbc = jdbc;
+        this.servis = servis;
+    }
+
+    /**
+     * Haritada tıklanan yerin adresini il / ilçe / mahalle kayıtlarıyla eşleştirir.
+     * Örnek: /api/konum/eslestir?ilId=34&ilce=Kadıköy&mahalle=Caferağa Mahallesi&mahalle=Bahariye
+     * (ilce ve mahalle birden çok verilebilir, öncelik sırasıyla denenir)
+     */
+    @GetMapping("/eslestir")
+    public KonumServisi.Eslesme eslestir(@RequestParam int ilId,
+            @RequestParam(defaultValue = "") List<String> ilce,
+            @RequestParam(defaultValue = "") List<String> mahalle) {
+        return servis.eslestir(ilId, ilce.stream().limit(8).toList(), mahalle.stream().limit(8).toList());
     }
 
     public record Secenek(int id, String ad) {

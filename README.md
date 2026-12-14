@@ -25,9 +25,13 @@ Veritabanı şeması **değiştirilmedi**, uygulama yukarıdaki `halisaha.sql` i
 ## Çalıştırma
 
 1. Java 21 (JDK) kurulu olsun. Maven kurmaya gerek yok, proje kendi Maven'ını indirir (`mvnw`).
-2. Veritabanını yukarıdaki gibi oluşturun, **ardından `veritabani/baslangic_verisi.sql` dosyasını da çalıştırın.**
-   Bu dosya 81 ili ve bir admin hesabını ekler. İlçe ve mahalleyi işletme sahipleri başvuru
-   sırasında kendileri yazar: aynı ad o ilde zaten varsa mevcut kayıt kullanılır, yoksa yeni satır eklenir.
+2. Veritabanını yukarıdaki gibi oluşturun, **ardından şu iki dosyayı da sırayla çalıştırın:**
+   - `veritabani/baslangic_verisi.sql`: 81 il (id = plaka kodu) ve bir admin hesabı
+   - `veritabani/konum_verisi.sql`: Türkiye'nin bütün ilçeleri (973) ve mahalle / köyleri (~73 bin, 3 MB)
+
+   Kaynak: [ayhanbaris/il-ilce-semt-mahalle-veritabani](https://github.com/ayhanbaris/il-ilce-semt-mahalle-veritabani) (2021, kamu malı).
+   İşletme formunda il -> ilçe -> mahalle listeden seçilir. Seçilen yer haritada gösterilir; haritaya tıklanınca da
+   listeler kendiliğinden dolar (OpenStreetMap Nominatim adres servisi kullanılır, internet gerekir).
 3. MySQL şifrenizi verin. Ya `src/main/resources/application.properties` içindeki
    `spring.datasource.password` satırını değiştirin ya da ortam değişkeni verin:
    - PowerShell: `$env:DB_SIFRE = "sifreniz"`

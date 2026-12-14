@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.halisaha.konum.KonumServisi;
 import com.halisaha.ortak.BlokHesaplayici;
 import com.halisaha.ortak.IsKuraliHatasi;
 import com.halisaha.ortak.Saat;
@@ -14,11 +13,8 @@ import com.halisaha.ortak.Saat;
 public class IsletmeServisi {
 
     private final IsletmeDeposu depo;
-    private final KonumServisi konum;
-
-    public IsletmeServisi(IsletmeDeposu depo, KonumServisi konum) {
+    public IsletmeServisi(IsletmeDeposu depo) {
         this.depo = depo;
-        this.konum = konum;
     }
 
     public List<Isletme> sahibinIsletmeleri(long sahipId) {
@@ -38,8 +34,7 @@ public class IsletmeServisi {
     @Transactional
     public long ekle(long sahipId, IsletmeIstegi b) {
         dogrula(b);
-        int mahalleId = konum.mahalleBulVeyaEkle(b.ilId(), b.ilce(), b.mahalle());
-        return depo.ekle(sahipId, b, mahalleId);
+        return depo.ekle(sahipId, b);
     }
 
     @Transactional
@@ -65,13 +60,15 @@ public class IsletmeServisi {
 
         // Reddedilen işletme bilgilerini düzeltirse yeniden onaya düşer.
         String durum = "REDDEDILDI".equals(eski.durum()) ? "BEKLEMEDE" : eski.durum();
-        int mahalleId = konum.mahalleBulVeyaEkle(b.ilId(), b.ilce(), b.mahalle());
-        depo.guncelle(isletmeId, b, mahalleId, durum);
+        depo.guncelle(isletmeId, b, durum);
         return depo.bul(isletmeId).orElseThrow();
     }
 
     private void dogrula(IsletmeIstegi b) {
         BlokHesaplayici.ayarlariDogrula(Saat.dakika(b.acilisSaati()), Saat.dakika(b.kapanisSaati()), b.blokDakika());
+        if (!depo.mahalleVarMi(b.mahalleId())) {
+            throw IsKuraliHatasi.gecersiz("Seçilen mahalle bulunamadı.");
+        }
         if ((b.enlem() == null) != (b.boylam() == null)) {
             throw IsKuraliHatasi.gecersiz("Konum için enlem ve boylam birlikte girilmeli.");
         }

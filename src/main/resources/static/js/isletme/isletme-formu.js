@@ -55,23 +55,17 @@ const IsletmeFormu = (() => {
         <legend>Konum</legend>
         <div class="form-izgara">
           <label class="alan">İl *<select name="il"></select></label>
-          <label class="alan">İlçe *
-            <input name="ilce" list="ilce-onerileri" maxlength="100" autocomplete="off" disabled placeholder="Önce il seçin" value="${esc(m.ilce)}">
-            <datalist id="ilce-onerileri"></datalist>
-          </label>
-          <label class="alan">Mahalle *
-            <input name="mahalle" list="mahalle-onerileri" maxlength="150" autocomplete="off" disabled placeholder="Önce ilçe yazın" value="${esc(m.mahalle)}">
-            <datalist id="mahalle-onerileri"></datalist>
-          </label>
-          <p class="tam kucuk ikincil" style="margin:-.4rem 0 0">İlçe ve mahalleyi yazın. Daha önce girilmişse öneri olarak çıkar, listede yoksa yazdığınız yeni olarak eklenir.</p>
+          <label class="alan">İlçe *<select name="ilce" disabled><option value="">Önce il seçin</option></select></label>
+          <label class="alan">Mahalle *<select name="mahalle" disabled><option value="">Önce ilçe seçin</option></select></label>
           <label class="alan tam">Açık adres
             <input name="adres" maxlength="255" value="${esc(m.adres)}" placeholder="Cadde, sokak, numara">
           </label>
           <div class="tam">
-            <div class="ikincil kucuk" style="margin-bottom:.4rem">Haritada işletmenizin yerine tıklayın. İşaretçiyi sürükleyerek düzeltebilirsiniz.</div>
+            <div class="ikincil kucuk" style="margin-bottom:.4rem">Mahalleyi seçince harita oraya gider ve işaretçi mahallenin ortasına konur.
+              İşaretçiyi işletmenizin tam yerine sürükleyin ya da haritaya tıklayın. Haritadan seçerseniz il, ilçe ve mahalle kendiliğinden dolar.</div>
             <div class="harita" id="konum-haritasi"></div>
             <div class="kucuk ikincil" style="margin-top:.4rem">
-              <span id="konum-yazi"></span>
+              <span id="konum-yazi"></span> <span id="konum-durum"></span>
               <button type="button" class="bag kucuk" id="konum-temizle">Konumu kaldır</button>
             </div>
           </div>
@@ -90,52 +84,68 @@ const IsletmeFormu = (() => {
         <p class="kucuk ikincil" id="blok-onizleme" style="margin:.75rem 0 0"></p>
       </fieldset>`;
 
+    // --- Adres arama (OpenStreetMap Nominatim) ---
+    // Kullanım kuralı: saniyede en fazla 1 istek. İstekler sıraya alınır, sonuçlar saklanır.
+    const NOMINATIM = 'https://nominatim.openstreetmap.org';
+    const onbellek = new Map();
+    let sonIstek = Promise.resolve();
+    function nominatim(yol) {
+      if (onbellek.has(yol)) return onbellek.get(yol);
+      const sonuc = sonIstek.then(async () => {
+        const cevap = await fetch(`${NOMINATIM}${yol}&format=jsonv2&accept-language=tr`);
+        if (!cevap.ok) throw new Error('Harita servisine ulaşılamadı.');
+        return cevap.json();
+      });
+      sonIstek = sonuc.catch(() => {}).then(() => new Promise((r) => setTimeout(r, 1100)));
+      onbellek.set(yol, sonuc);
+      sonuc.catch(() => onbellek.delete(yol));
+      return sonuc;
+    }
+    async function yerBul(parcalar) {
+      const q = parcalar.filter(Boolean).join(', ');
+      const liste = await nominatim(`/search?limit=1&countrycodes=tr&q=${encodeURIComponent(q)}`);
+      return liste[0] || null;
+    }
+
+    // --- İl -> ilçe -> mahalle listeleri ---
     const $ = (ad) => kap.querySelector(`[name="${ad}"]`);
     const il = $('il');
     const ilce = $('ilce');
     const mahalle = $('mahalle');
+    const durum = kap.querySelector('#konum-durum');
+    const seciliAd = (sel) => (sel.value ? sel.selectedOptions[0].textContent : '');
 
-    // --- İl (listeden) / ilçe ve mahalle (yazılır, var olanlar öneri olarak çıkar) ---
-    const ilceOneri = kap.querySelector('#ilce-onerileri');
-    const mahalleOneri = kap.querySelector('#mahalle-onerileri');
-    const ayni = (a, b) => a.trim().toLocaleLowerCase('tr') === b.trim().toLocaleLowerCase('tr');
-    const oneriYaz = (datalist, liste) => {
-      datalist.innerHTML = liste.map((o) => `<option value="${esc(o.ad)}"></option>`).join('');
-    };
-    let ilceler = [];
-
-    async function ilceleriYukle(ilId) {
-      ilceler = ilId ? await Api.get(`/api/konum/iller/${ilId}/ilceler`) : [];
-      oneriYaz(ilceOneri, ilceler);
-      ilce.disabled = !ilId;
-      ilce.placeholder = ilId ? 'Örn. Kadıköy' : 'Önce il seçin';
-      await mahalleleriYukle();
+    async function ilceleriYukle(ilId, seciliId) {
+      mahalle.innerHTML = '<option value="">Önce ilçe seçin</option>';
+      mahalle.disabled = true;
+      if (!ilId) {
+        ilce.innerHTML = '<option value="">Önce il seçin</option>';
+        ilce.disabled = true;
+        return;
+      }
+      ilce.innerHTML = secenekler(await Api.get(`/api/konum/iller/${ilId}/ilceler`), seciliId, 'İlçe seçin');
+      ilce.disabled = false;
     }
-    async function mahalleleriYukle() {
-      const bulunan = ilceler.find((x) => ayni(x.ad, ilce.value));
-      const liste = bulunan ? await Api.get(`/api/konum/ilceler/${bulunan.id}/mahalleler`) : [];
-      oneriYaz(mahalleOneri, liste);
-      mahalle.disabled = !ilce.value.trim();
-      mahalle.placeholder = ilce.value.trim() ? 'Örn. Caferağa' : 'Önce ilçe yazın';
+    async function mahalleleriYukle(ilceId, seciliId) {
+      if (!ilceId) {
+        mahalle.innerHTML = '<option value="">Önce ilçe seçin</option>';
+        mahalle.disabled = true;
+        return;
+      }
+      mahalle.innerHTML = secenekler(await Api.get(`/api/konum/ilceler/${ilceId}/mahalleler`), seciliId, 'Mahalle seçin');
+      mahalle.disabled = false;
     }
-    il.addEventListener('change', () => {
-      ilce.value = '';
-      mahalle.value = '';
-      ilceleriYukle(Number(il.value) || null).catch(hataGoster);
-    });
-    let bekleme;
-    ilce.addEventListener('input', () => {
-      clearTimeout(bekleme);
-      bekleme = setTimeout(() => mahalleleriYukle().catch(hataGoster), 250);
-    });
 
     const iller = await Api.get('/api/konum/iller');
     if (!iller.length) {
-      kap.insertAdjacentHTML('afterbegin', `<div class="uyari kirmizi">Veritabanında il kaydı yok.
-        Önce <code>veritabani/baslangic_verisi.sql</code> dosyasının çalıştırılması gerekiyor.</div>`);
+      kap.insertAdjacentHTML('afterbegin', `<div class="uyari kirmizi">Veritabanında il / ilçe / mahalle kaydı yok.
+        Önce <code>veritabani/baslangic_verisi.sql</code> ve <code>konum_verisi.sql</code> dosyalarının çalıştırılması gerekiyor.</div>`);
     }
     il.innerHTML = secenekler(iller, m.ilId, 'İl seçin');
-    if (m.ilId) await ilceleriYukle(m.ilId);
+    if (m.ilId) {
+      await ilceleriYukle(m.ilId, m.ilceId);
+      await mahalleleriYukle(m.ilceId, m.mahalleId);
+    }
 
     // --- Harita ---
     let konum = m.enlem != null && m.boylam != null ? [Number(m.enlem), Number(m.boylam)] : null;
@@ -148,25 +158,100 @@ const IsletmeFormu = (() => {
     let isaret = null;
     function konumYaz() {
       konumYazi.textContent = konum
-        ? `Seçilen konum: ${konum[0].toFixed(6)}, ${konum[1].toFixed(6)}`
+        ? `Seçilen konum: ${konum[0].toFixed(6)}, ${konum[1].toFixed(6)}.`
         : 'Konum seçilmedi (kullanıcılar haritada işletmenizi göremez).';
       kap.querySelector('#konum-temizle').classList.toggle('gizli', !konum);
     }
     function isaretKoy(latlng) {
-      konum = [latlng.lat, latlng.lng];
+      konum = [Number(latlng.lat), Number(latlng.lng)];
       if (!isaret) {
         isaret = L.marker(latlng, { draggable: true }).addTo(harita);
-        isaret.on('dragend', () => isaretKoy(isaret.getLatLng()));
+        isaret.on('dragend', () => { isaretKoy(isaret.getLatLng()); adresiDoldur(); });
       } else {
         isaret.setLatLng(latlng);
       }
       konumYaz();
     }
+    const durumYaz = (yazi) => { durum.textContent = yazi; };
+
+    // Listeden seçilen bölgeye git. Mahalle seçildiyse işaretçiyi mahallenin ortasına koy.
+    let bolgeSira = 0;
+    async function bolgeyeGit(isaretleKoy) {
+      const sira = ++bolgeSira;
+      const parantezsiz = (ad) => ad.replace(/\s*\(.*$/, '');
+      const ilAd = seciliAd(il);
+      const ilceAd = seciliAd(ilce) === 'Merkez' ? '' : seciliAd(ilce);
+      const mahalleAd = parantezsiz(seciliAd(mahalle));
+      if (!ilAd) return;
+      durumYaz('Haritada aranıyor...');
+      try {
+        let yer = mahalleAd ? await yerBul([mahalleAd, ilceAd, ilAd]) : null;
+        if (!yer && ilce.value) yer = await yerBul([ilceAd || ilAd, ilAd]);
+        if (!yer) yer = await yerBul([ilAd]);
+        if (sira !== bolgeSira) return; // bu arada başka bir seçim yapıldı
+        if (!yer) { durumYaz('Bu bölge haritada bulunamadı, yeri elle işaretleyin.'); return; }
+        const [g1, g2, b1, b2] = yer.boundingbox.map(Number);
+        harita.fitBounds([[g1, b1], [g2, b2]], { maxZoom: 16 });
+        if (isaretleKoy) {
+          isaretKoy({ lat: yer.lat, lng: yer.lon });
+          durumYaz('İşaretçi bölgenin ortasına kondu; işletmenizin tam yerine sürükleyin.');
+        } else {
+          durumYaz('');
+        }
+      } catch {
+        if (sira === bolgeSira) durumYaz('Harita servisine ulaşılamadı, yeri elle işaretleyin.');
+      }
+    }
+
+    il.addEventListener('change', async () => {
+      await ilceleriYukle(Number(il.value) || null).catch(hataGoster);
+      bolgeyeGit(false);
+    });
+    ilce.addEventListener('change', async () => {
+      await mahalleleriYukle(Number(ilce.value) || null).catch(hataGoster);
+      bolgeyeGit(false);
+    });
+    mahalle.addEventListener('change', () => bolgeyeGit(Boolean(mahalle.value)));
+
+    // Haritadan seçilen noktanın il / ilçe / mahallesini bulup listeleri doldur.
+    let adresSira = 0;
+    async function adresiDoldur() {
+      const sira = ++adresSira;
+      bolgeSira++; // bekleyen "bölgeye git" işlemi artık işaretçiyi taşımasın
+      durumYaz('Adres bulunuyor...');
+      try {
+        const yer = await nominatim(`/reverse?zoom=17&addressdetails=1&lat=${konum[0].toFixed(6)}&lon=${konum[1].toFixed(6)}`);
+        const a = (yer && yer.address) || {};
+        const plaka = Number(String(a['ISO3166-2-lvl4'] || '').replace('TR-', ''));
+        if (!plaka || a.country_code !== 'tr') { durumYaz('Seçilen nokta Türkiye sınırları içinde değil.'); return; }
+        const p = new URLSearchParams({ ilId: plaka });
+        [a.town, a.county, a.city_district, a.district, a.municipality, a.city].filter(Boolean).forEach((x) => p.append('ilce', x));
+        [a.suburb, a.neighbourhood, a.quarter, a.village, a.hamlet, a.residential].filter(Boolean).forEach((x) => p.append('mahalle', x));
+        const e = await Api.get(`/api/konum/eslestir?${p}`);
+        if (sira !== adresSira) return;
+        if (!e.ilId) { durumYaz('Bu il listede bulunamadı.'); return; }
+        il.value = e.ilId;
+        await ilceleriYukle(e.ilId, e.ilceId);
+        if (e.ilceId) await mahalleleriYukle(e.ilceId, e.mahalleId);
+        if (sira !== adresSira) return;
+        if (!$('adres').value.trim() && a.road) {
+          $('adres').value = [a.road, a.house_number].filter(Boolean).join(' No:');
+        }
+        durumYaz(e.mahalleId ? 'İl, ilçe ve mahalle haritadan dolduruldu.'
+          : e.ilceId ? 'Mahalle listede bulunamadı, lütfen listeden seçin.'
+            : 'İlçe bulunamadı, lütfen listeden seçin.');
+      } catch {
+        if (sira === adresSira) durumYaz('Adres bulunamadı, il / ilçe / mahalleyi listeden seçin.');
+      }
+    }
+
     if (konum) isaretKoy({ lat: konum[0], lng: konum[1] });
-    harita.on('click', (e) => isaretKoy(e.latlng));
+    else if (m.mahalleId) bolgeyeGit(false);
+    harita.on('click', (e) => { isaretKoy(e.latlng); adresiDoldur(); });
     kap.querySelector('#konum-temizle').addEventListener('click', () => {
       if (isaret) { harita.removeLayer(isaret); isaret = null; }
       konum = null;
+      durumYaz('');
       konumYaz();
     });
     konumYaz();
@@ -202,15 +287,13 @@ const IsletmeFormu = (() => {
       deger() {
         const ad = $('ad').value.trim();
         if (!ad) throw new Error('İşletme adı boş olamaz.');
-        if (!il.value || !ilce.value.trim() || !mahalle.value.trim()) throw new Error('İl seçilmeli, ilçe ve mahalle yazılmalı.');
+        if (!mahalle.value) throw new Error('İl, ilçe ve mahalle seçilmeli.');
         return {
           ad,
           aciklama: $('aciklama').value.trim(),
           telefon: $('telefon').value.trim(),
           adres: $('adres').value.trim(),
-          ilId: Number(il.value),
-          ilce: ilce.value.trim(),
-          mahalle: mahalle.value.trim(),
+          mahalleId: Number(mahalle.value),
           enlem: konum ? Number(konum[0].toFixed(7)) : null,
           boylam: konum ? Number(konum[1].toFixed(7)) : null,
           acilisSaati: $('acilis').value,

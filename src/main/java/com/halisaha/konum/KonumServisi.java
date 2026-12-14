@@ -5,18 +5,11 @@ import java.util.Locale;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
-import com.halisaha.ortak.IsKuraliHatasi;
 
 /**
- * İller hazır gelir (baslangic_verisi.sql). İlçe ve mahalleyi işletme sahibi yazar:
- * yazılan ad o ilde / ilçede zaten varsa mevcut kayıt kullanılır, yoksa yeni satır eklenir.
- *
- * Karşılaştırma tablonun utf8mb4_turkish_ci karşılaştırmasıyla yapılır, yani büyük-küçük harf
- * farkı gözetilmez ("kadıköy" = "Kadıköy"). Adlar kaydedilmeden önce düzenlenir
- * (fazla boşluklar silinir, her kelimenin ilk harfi büyük yapılır).
+ * Haritada tıklanan noktanın adresini (OpenStreetMap'ten gelen adlar) veritabanındaki
+ * il / ilçe / mahalle kayıtlarıyla eşleştirir. Adlar iki kaynakta farklı yazılabildiği için
+ * karşılaştırmadan önce sadeleştirilir: "Caferağa Mahallesi" = "Caferağa Mah." = "caferağa".
  */
 @Service
 public class KonumServisi {
@@ -29,52 +22,83 @@ public class KonumServisi {
         this.jdbc = jdbc;
     }
 
-    /** İl + ilçe adı + mahalle adı -> mahalle id (gerekirse ilçe ve mahalleyi ekler). */
-    @Transactional(propagation = Propagation.MANDATORY)
-    public int mahalleBulVeyaEkle(int ilId, String ilceAdi, String mahalleAdi) {
-        String ilce = adDuzenle(ilceAdi, 100, "İlçe");
-        String mahalle = adDuzenle(mahalleAdi, 150, "Mahalle");
+    /** Bulunamayan alanlar null döner (örn. il ve ilçe bulundu, mahalle bulunamadı). */
+    public record Eslesme(Integer ilId, Integer ilceId, Integer mahalleId) {
+    }
 
-        // İl satırını kilitle: aynı ilde aynı anda iki başvuru aynı yeni ilçeyi iki kez ekleyemesin.
-        List<Integer> il = jdbc.query("SELECT id FROM iller WHERE id = ? FOR UPDATE", (rs, i) -> rs.getInt(1), ilId);
+    private record Kayit(int id, String ad) {
+    }
+
+    /**
+     * @param ilId          il plaka kodu (OpenStreetMap "TR-34" kodundan gelir)
+     * @param ilceAdaylari  ilçe olabilecek adlar, öncelik sırasıyla (town, county, district ...)
+     * @param mahalleAdaylari mahalle olabilecek adlar, öncelik sırasıyla (suburb, neighbourhood, village ...)
+     */
+    public Eslesme eslestir(int ilId, List<String> ilceAdaylari, List<String> mahalleAdaylari) {
+        List<Kayit> il = jdbc.query("SELECT id, ad FROM iller WHERE id = ?",
+                (rs, i) -> new Kayit(rs.getInt(1), rs.getString(2)), ilId);
         if (il.isEmpty()) {
-            throw IsKuraliHatasi.gecersiz("Seçilen il bulunamadı.");
+            return new Eslesme(null, null, null);
         }
-
-        int ilceId = bulVeyaEkle(
-                "SELECT id FROM ilceler WHERE il_id = ? AND ad = ? ORDER BY id LIMIT 1",
-                "INSERT INTO ilceler (il_id, ad) VALUES (?, ?)", ilId, ilce);
-        return bulVeyaEkle(
-                "SELECT id FROM mahalleler WHERE ilce_id = ? AND ad = ? ORDER BY id LIMIT 1",
-                "INSERT INTO mahalleler (ilce_id, ad) VALUES (?, ?)", ilceId, mahalle);
-    }
-
-    private int bulVeyaEkle(String bulSql, String ekleSql, int ustId, String ad) {
-        List<Integer> var = jdbc.query(bulSql, (rs, i) -> rs.getInt(1), ustId, ad);
-        if (!var.isEmpty()) {
-            return var.get(0);
-        }
-        jdbc.update(ekleSql, ustId, ad);
-        return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
-    }
-
-    /** "  kadıköy   merkez " -> "Kadıköy Merkez" */
-    static String adDuzenle(String ad, int enFazla, String alan) {
-        String temiz = ad == null ? "" : ad.strip().replaceAll("\\s+", " ");
-        if (temiz.isEmpty()) {
-            throw IsKuraliHatasi.gecersiz(alan + " boş olamaz.");
-        }
-        if (temiz.length() > enFazla) {
-            throw IsKuraliHatasi.gecersiz(alan + " en fazla " + enFazla + " karakter olabilir.");
-        }
-        StringBuilder sonuc = new StringBuilder();
-        for (String kelime : temiz.split(" ")) {
-            if (!sonuc.isEmpty()) {
-                sonuc.append(' ');
+        List<Kayit> ilceler = jdbc.query("SELECT id, ad FROM ilceler WHERE il_id = ?",
+                (rs, i) -> new Kayit(rs.getInt(1), rs.getString(2)), ilId);
+        Kayit ilce = bul(ilceler, ilceAdaylari);
+        if (ilce == null) {
+            // İl merkezlerinde OpenStreetMap ilçe olarak "Ağrı" ya da "Ağrı Merkez" verir, listede ise "Merkez" geçer.
+            String ilSade = sade(il.get(0).ad());
+            boolean merkezMi = ilceAdaylari.stream().map(KonumServisi::sade)
+                    .anyMatch(a -> a.equals(ilSade) || a.equals(ilSade + "merkez"));
+            if (merkezMi) {
+                ilce = ilceler.stream().filter(k -> sade(k.ad()).equals("merkez")).findFirst().orElse(null);
             }
-            String kucuk = kelime.toLowerCase(TR);
-            sonuc.append(kucuk.substring(0, 1).toUpperCase(TR)).append(kucuk.substring(1));
         }
-        return sonuc.toString();
+        if (ilce == null) {
+            return new Eslesme(ilId, null, null);
+        }
+        List<Kayit> mahalleler = jdbc.query("SELECT id, ad FROM mahalleler WHERE ilce_id = ?",
+                (rs, i) -> new Kayit(rs.getInt(1), rs.getString(2)), ilce.id());
+        Kayit mahalle = bul(mahalleler, mahalleAdaylari);
+        if (mahalle == null) {
+            // OpenStreetMap bazen mahalleyi ilçe alanlarına koyar ("town": "Yavuz Mahallesi")
+            mahalle = bul(mahalleler, ilceAdaylari);
+        }
+        return new Eslesme(ilId, ilce.id(), mahalle == null ? null : mahalle.id());
+    }
+
+    /** Adayları sırayla dener: önce tam eşleşme, sonra parantez öncesi kısmın eşleşmesi. */
+    private static Kayit bul(List<Kayit> kayitlar, List<String> adaylar) {
+        for (String aday : adaylar) {
+            String a = sade(aday);
+            if (a.isEmpty()) {
+                continue;
+            }
+            for (Kayit k : kayitlar) {
+                if (sade(k.ad()).equals(a)) {
+                    return k;
+                }
+            }
+            for (Kayit k : kayitlar) {
+                if (sade(parantezsiz(k.ad())).equals(a)) {
+                    return k;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String parantezsiz(String ad) {
+        int i = ad.indexOf('(');
+        return i < 0 ? ad : ad.substring(0, i);
+    }
+
+    /** "Caferağa Mahallesi" -> "caferağa", "Akdurak Köyü" -> "akdurak", "19 Mayıs Mah." -> "19mayıs" */
+    static String sade(String ad) {
+        if (ad == null) {
+            return "";
+        }
+        // (?U): \b Türkçe harfleri de harf saysın ("Yeniçköy" içindeki "köy" silinmesin)
+        return ad.toLowerCase(TR)
+                .replaceAll("(?U)\\b(mahallesi|mahalle|mah\\.?|köyü|köy|beldesi)(?=\\s|$|\\))", " ")
+                .replaceAll("[^\\p{L}\\p{N}]", "");
     }
 }

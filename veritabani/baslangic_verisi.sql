@@ -2,7 +2,7 @@
 -- halisaha.sql'den SONRA bir kez çalıştırın. Tekrar çalıştırmak zarar vermez (INSERT IGNORE).
 --   mysql -u root -p < veritabani/baslangic_verisi.sql
 --
--- 1) 81 il (id = plaka kodu). İlçe ve mahalleyi işletme sahipleri başvuru sırasında girer.
+-- 1) 81 il (id = plaka kodu). İlçe ve mahalleler konum_verisi.sql dosyasında (bundan sonra çalıştırın).
 -- 2) Bir admin hesabı:  e-posta: admin@halisaha.com   şifre: admin123
 --    Şifre BCrypt ile şifrelenmiş olarak saklanır. Teslimden önce siteden değiştirmek isterseniz
 --    yeni bir hesap açıp onun rolünü ADMIN yapabilirsiniz.
