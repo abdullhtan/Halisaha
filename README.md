@@ -69,7 +69,11 @@ hesapları siteden kaydolarak açın.
 | `/isletme/fotograflar.html` | Fotoğraf yükle / sil |
 | `/isletme/bilgiler.html` | İşletme bilgileri, çalışma saatleri, blok süresi; `?yeni=1` ile ikinci işletme ekleme |
 | `/admin/index.html` | İşletme başvurularını onaylama / reddetme |
-| `/` | Geçici ana sayfa. **Kullanıcı tarafı yapılınca değiştirilecek.** |
+| `/` | **Kullanıcı:** saha arama (il/ilçe/mahalle + metin), liste + harita, "Yakınımda" sıralaması |
+| `/saha.html?id=` | **Kullanıcı:** işletme detayı, fotoğraflar, gün gün müsaitlik tablosu, randevu alma, yorumlar, mesaj |
+| `/randevularim.html` | **Kullanıcı:** yaklaşan / geçmiş / iptal edilen randevular, iptal (3 saat kuralı), yorum yapma |
+| `/mesajlarim.html` | **Kullanıcı:** işletmelerle sohbet (4 saniyede bir yenilenir) |
+| `/kayit.html` | **Kullanıcı:** kayıt formu |
 
 ## Kod yapısı
 
@@ -81,11 +85,15 @@ src/main/java/com/halisaha/
   isletme/    İşletme paneli API'leri                  -> /api/panel/**   (sadece rol = ISLETME)
   sohbet/     SohbetServisi (iki taraf da kullanır)
   admin/      İşletme onayı                            -> /api/admin/**   (sadece rol = ADMIN)
+  kullanici/  Kullanıcı tarafı: arama/inceleme         -> GET /api/isletmeler/** (herkese açık)
+              randevu, yorum, sohbet                   -> /api/kullanici/**     (sadece rol = KULLANICI)
 src/main/resources/static/
   css/stil.css         Ortak stiller
   js/api.js            Ortak fetch yardımcısı (CSRF, hata, biçimlendirme). Her sayfa bunu yükler.
   js/tema.js           Aydınlık/karanlık tema ve sağ üstteki tema düğmesi. Her sayfanın <head> kısmında yüklenir.
   js/isletme/*.js      İşletme paneli
+  js/kullanici/*.js    Kullanıcı tarafı (ust.js: ortak üst menü)
+  css/kullanici.css    Kullanıcı tarafı stilleri
   isletme/*.html, admin/, giris.html, index.html
 ```
 
@@ -119,3 +127,25 @@ SQL sorguları JdbcTemplate ile **elle yazıldı** (JPA kullanılmadı), raporda
 - Kullanıcılara sadece `durum = 'ONAYLI'` işletmeleri ve `aktif = 1` sahaları gösterin.
 - Fotoğraflar: `isletme_fotograflari.dosya_yolu` örn. `uploads/isletme1/x.jpg`, tarayıcıda `/` + dosya_yolu adresinden açılır.
 - Giriş sonrası KULLANICI rolü `/` adresine gider (`giris.html` içindeki `HEDEF`).
+
+## Kullanıcı tarafı (yapıldı)
+
+| API | Ne |
+|---|---|
+| `GET /api/isletmeler?ilId=&ilceId=&mahalleId=&q=` | Onaylı işletmeler: en düşük fiyat, saha sayısı, ortalama puan, kapak fotoğrafı |
+| `GET /api/isletmeler/{id}` | Detay: aktif sahalar, fotoğraflar, puan |
+| `GET /api/isletmeler/{id}/musaitlik?tarih=` | Her aktif sahanın blokları: `BOS` / `DOLU` / `GECMIS` |
+| `GET /api/isletmeler/{id}/yorumlar` | Yorumlar (kullanıcı adı "Ahmet Y." şeklinde) |
+| `POST /api/kullanici/randevular` `{sahaId, tarih, baslangic}` | Randevu al |
+| `GET /api/kullanici/randevular` | Randevularım |
+| `POST /api/kullanici/randevular/{id}/iptal` | Kullanıcı iptali (başlangıca 3 saatten fazla varsa) |
+| `POST /api/kullanici/randevular/{id}/yorum` `{puan, yorum}` | Bitmiş randevuya bir kez yorum |
+| `POST /api/kullanici/isletmeler/{id}/sohbet` | Sohbeti bul ya da aç → `{sohbetId}` |
+| `GET/POST /api/kullanici/sohbetler/...` | Sohbet listesi, mesajlar, gönderme (SohbetServisi) |
+
+Randevu kuralları (`KullaniciRandevuController.randevuAl`):
+- Saha aktif, işletme `ONAYLI`; tarih bugün ile 30 gün sonrası arasında; saat geçmemiş.
+- Saat işletmenin bloklarından biri olmalı (`BlokHesaplayici.gecerliBlokMu`).
+- Saha satırı `SELECT ... FOR UPDATE` ile kilitlenir, sonra o sahada **saat aralığı kesişen** aktif randevu var mı bakılır.
+  Son güvence UNIQUE kısıtı (`DuplicateKeyException` → "bu saat az önce doldu").
+- Ödeme yok, ücret sahada ödenir (sayfada yazıyor).

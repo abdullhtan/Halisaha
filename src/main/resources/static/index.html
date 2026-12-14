@@ -3,21 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Halı Saha Randevu Sistemi</title>
+  <title>Halı Saha Bul ve Randevu Al</title>
   <link rel="stylesheet" href="/css/stil.css">
+  <link rel="stylesheet" href="/css/kullanici.css">
   <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
-<!-- GEÇİCİ ANA SAYFA: kullanıcı tarafı (arama, harita, randevu alma) yapılınca bu sayfa değiştirilecek. -->
-<div class="ortala">
-  <div class="kart giris-kart" style="text-align:center">
-    <div class="marka"><div class="logo">⚽ Halı Saha</div><div class="ikincil">Randevu sistemi</div></div>
-    <p class="ikincil">Kullanıcı sayfaları hazırlanıyor.</p>
-    <div class="form-alt" style="justify-content:center">
-      <a class="buton" href="/giris.html">Giriş yap</a>
-      <a class="buton ikinci" href="/isletme/basvuru.html">İşletme başvurusu</a>
+<main class="sayfa">
+  <form class="arama-cubugu" id="arama" role="search">
+    <label class="alan ara-kutu">Ara
+      <input name="q" type="search" placeholder="Saha adı, semt, adres…" autocomplete="off">
+    </label>
+    <label class="alan">İl
+      <select name="il"><option value="">Tüm iller</option></select>
+    </label>
+    <label class="alan">İlçe
+      <select name="ilce" disabled><option value="">Tüm ilçeler</option></select>
+    </label>
+    <label class="alan">Mahalle
+      <select name="mahalle" disabled><option value="">Tüm mahalleler</option></select>
+    </label>
+    <button type="button" class="ikinci" id="yakinimda" title="Konumuma göre sırala">📍 Yakınımda</button>
+  </form>
+
+  <div class="kesif">
+    <section>
+      <div class="baslik-satiri" style="margin-bottom:.6rem">
+        <h1 style="font-size:1.2rem" id="sonuc-baslik">Halı sahalar</h1>
+      </div>
+      <div class="isletme-listesi" id="liste" aria-live="polite"><p class="bos-durum">Yükleniyor…</p></div>
+    </section>
+    <div class="harita-kap">
+      <div class="harita" id="harita" aria-label="Halı sahaların haritası"></div>
     </div>
   </div>
-</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/js/api.js"></script>
+<script src="/js/kullanici/ust.js"></script>
+<script src="/js/kullanici/kesif.js"></script>
 </body>
 </html>

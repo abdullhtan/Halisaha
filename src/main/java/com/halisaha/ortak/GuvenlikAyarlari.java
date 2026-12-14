@@ -2,6 +2,7 @@ package com.halisaha.ortak;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -24,6 +25,8 @@ import com.halisaha.auth.KullaniciDeposu;
 /**
  * Giriş oturum (session) çerezi ile tutulur. API adresleri rol ile korunur:
  *  /api/auth/**, /api/konum/**  -> herkese açık
+ *  GET /api/isletmeler/**       -> herkese açık (kullanıcı tarafı arama / inceleme)
+ *  /api/kullanici/**            -> sadece KULLANICI (randevu, yorum, mesaj)
  *  /api/panel/**                -> sadece ISLETME
  *  /api/admin/**                -> sadece ADMIN
  *  /api/** (geri kalan)         -> giriş yapmış herkes (kullanıcı tarafı buraya eklenecek)
@@ -45,6 +48,9 @@ public class GuvenlikAyarlari {
                 .csrfTokenRequestHandler(csrfIsleyici))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/**", "/api/konum/**").permitAll()
+                // Kullanıcı tarafı: işletme arama/inceleme herkese açık, randevu/mesaj sadece KULLANICI
+                .requestMatchers(HttpMethod.GET, "/api/isletmeler", "/api/isletmeler/**").permitAll()
+                .requestMatchers("/api/kullanici/**").hasRole("KULLANICI")
                 .requestMatchers("/api/panel/**").hasRole("ISLETME")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()

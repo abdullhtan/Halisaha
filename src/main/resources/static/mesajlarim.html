@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesajlarım · Halı Saha</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <link rel="stylesheet" href="/css/kullanici.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<main class="sayfa">
+  <h1>Mesajlar</h1>
+  <div class="mesaj-duzen">
+    <div class="kart sohbet-listesi" id="sohbetler"></div>
+    <div class="kart konusma">
+      <div class="konusma-baslik" id="konusma-baslik">Bir sohbet seçin</div>
+      <div class="mesaj-akisi" id="akis" aria-live="polite"></div>
+      <form class="mesaj-yaz gizli" id="yaz">
+        <textarea name="icerik" maxlength="2000" placeholder="Mesajınızı yazın (Enter: gönder, Shift+Enter: yeni satır)" aria-label="Mesaj"></textarea>
+        <button type="submit">Gönder</button>
+      </form>
+    </div>
+  </div>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/kullanici/ust.js"></script>
+<script src="/js/kullanici/mesajlarim.js"></script>
+</body>
+</html>

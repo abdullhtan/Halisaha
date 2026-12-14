@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Randevularım · Halı Saha</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <link rel="stylesheet" href="/css/kullanici.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<main class="sayfa" style="max-width:900px">
+  <div class="baslik-satiri">
+    <h1>Randevularım</h1>
+    <a class="buton" href="/">+ Yeni randevu</a>
+  </div>
+  <div class="sekmeler" role="tablist">
+    <button type="button" data-sekme="yaklasan" class="secili">Yaklaşan</button>
+    <button type="button" data-sekme="gecmis">Geçmiş</button>
+    <button type="button" data-sekme="iptal">İptal edilen</button>
+  </div>
+  <div id="liste" aria-live="polite"><p class="bos-durum">Yükleniyor…</p></div>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/kullanici/ust.js"></script>
+<script src="/js/kullanici/randevularim.js"></script>
+</body>
+</html>

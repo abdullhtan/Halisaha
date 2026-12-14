@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kayıt ol · Halı Saha</title>
+  <link rel="stylesheet" href="/css/stil.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body>
+<div class="ortala">
+  <div class="giris-kart">
+    <div class="marka"><a href="/" style="text-decoration:none"><div class="logo">⚽ Halı Saha</div></a><div class="ikincil">Saha bul, randevu al</div></div>
+    <form class="kart" id="kayit-formu" novalidate>
+      <h2>Kayıt ol</h2>
+      <div class="izgara">
+        <label class="alan">Ad soyad
+          <input name="adSoyad" autocomplete="name" maxlength="100" required autofocus>
+        </label>
+        <label class="alan">E-posta
+          <input name="eposta" type="email" autocomplete="email" maxlength="150" required>
+        </label>
+        <label class="alan">Telefon <small>İşletme randevunuzla ilgili size ulaşabilsin (isteğe bağlı)</small>
+          <input name="telefon" type="tel" autocomplete="tel" maxlength="20" placeholder="05xx xxx xx xx">
+        </label>
+        <label class="alan">Şifre <small>En az 6 karakter</small>
+          <input name="sifre" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+        </label>
+        <label class="alan">Şifre (tekrar)
+          <input name="sifre2" type="password" autocomplete="new-password" required>
+        </label>
+        <button type="submit">Kayıt ol</button>
+      </div>
+      <p class="kucuk ikincil" style="margin:1rem 0 0">
+        Zaten hesabınız var mı? <a href="/giris.html" id="giris-bag">Giriş yapın</a><br>
+        Halı saha işletmeniz mi var? <a href="/isletme/basvuru.html">İşletme başvurusu yapın</a>
+      </p>
+    </form>
+  </div>
+</div>
+<script src="/js/api.js"></script>
+<script>
+  const geri = new URLSearchParams(location.search).get('geri');
+  const guvenliGeri = geri && geri.startsWith('/') && !geri.startsWith('//') ? geri : '/';
+  if (geri) document.getElementById('giris-bag').href = '/giris.html?geri=' + encodeURIComponent(geri);
+
+  // Zaten giriş yapılmışsa ana sayfaya
+  Api.get('/api/auth/ben').then(() => { location.href = guvenliGeri; }).catch(() => {});
+
+  document.getElementById('kayit-formu').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.sifre.value !== f.sifre2.value) { bildir('Şifreler aynı değil.', 'hata'); f.sifre2.focus(); return; }
+    if (f.sifre.value.length < 6) { bildir('Şifre en az 6 karakter olmalı.', 'hata'); f.sifre.focus(); return; }
+    const buton = f.querySelector('button');
+    buton.disabled = true;
+    try {
+      await Api.post('/api/auth/kayit', {
+        adSoyad: f.adSoyad.value.trim(),
+        eposta: f.eposta.value.trim(),
+        telefon: f.telefon.value.trim(),
+        sifre: f.sifre.value,
+      });
+      location.href = guvenliGeri;
+    } catch (hata) {
+      hataGoster(hata);
+      buton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

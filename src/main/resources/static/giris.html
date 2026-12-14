@@ -23,6 +23,7 @@
         <button type="submit">Giriş yap</button>
       </div>
       <p class="kucuk ikincil" style="margin:1rem 0 0">
+        Hesabınız yok mu? <a href="/kayit.html" id="kayit-bag">Kayıt olun</a><br>
         Halı saha işletmeniz mi var? <a href="/isletme/basvuru.html">İşletme başvurusu yapın</a>
       </p>
     </form>
@@ -46,6 +47,9 @@
     const geriUygun = geri && (!Object.values(rolOn).some((on) => geri.startsWith(on)) || geri.startsWith(rolOn[rol] || '#'));
     location.href = geriUygun ? geri : (HEDEF[rol] || '/');
   }
+
+  // Kayıt bağlantısı da geri adresini taşısın (kayıttan sonra kaldığı sayfaya dönsün)
+  if (guvenliGeri()) document.getElementById('kayit-bag').href = '/kayit.html?geri=' + encodeURIComponent(guvenliGeri());
 
   // Zaten giriş yapılmışsa doğrudan yönlendir
   Api.get('/api/auth/ben').then((ben) => yonlendir(ben.rol)).catch(() => {});
