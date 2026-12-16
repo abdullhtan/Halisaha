@@ -37,8 +37,10 @@
         </div>
         <div class="islemler">
           ${durumRozeti(r.durum)}
-          ${r.iptalEdilebilir ? `<button type="button" class="ikinci kucuk-buton" data-iptal="${r.id}">İptal et</button>` : iptalNotu}
-          ${r.yorumYapilabilir ? `<button type="button" class="kucuk-buton" data-yorum="${r.id}">★ Yorum yap</button>` : ''}
+          <div class="dugmeler">
+            ${r.iptalEdilebilir ? `<button type="button" class="ikinci kucuk-buton" data-iptal="${r.id}">İptal et</button>` : iptalNotu}
+            ${r.yorumYapilabilir ? `<button type="button" class="kucuk-buton" data-yorum="${r.id}">${ikon('yildiz')} Yorum yap</button>` : ''}
+          </div>
         </div>
       </div>`;
   }
@@ -94,7 +96,7 @@
       <h2>${esc(r.isletmeAd)} nasıldı?</h2>
       <p class="kucuk ikincil">${esc(r.sahaAd)} · ${esc(tarihMetni(r.tarih))} ${esc(r.baslangic)}</p>
       <div class="puan-secici" role="radiogroup" aria-label="Puan">
-        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-puan="${n}" aria-label="${n} yıldız">★</button>`).join('')}
+        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-puan="${n}" aria-label="${n} yıldız">${ikon('yildiz')}</button>`).join('')}
       </div>
       <label class="alan">Yorumunuz <small>(isteğe bağlı)</small>
         <textarea id="yorum-metni" maxlength="1000" placeholder="Zemin, soyunma odası, ışıklandırma…"></textarea>

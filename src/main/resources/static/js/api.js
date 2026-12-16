@@ -88,7 +88,7 @@ function durumRozeti(durum) {
 
 function yildizlar(puan) {
   const p = Math.round(Number(puan) || 0);
-  return `<span class="yildiz" aria-label="${p} / 5">${'★'.repeat(p)}${'☆'.repeat(5 - p)}</span>`;
+  return `<span class="yildiz" aria-label="${p} / 5">${ikon('yildiz', 'dolu').repeat(p)}${ikon('yildiz').repeat(5 - p)}</span>`;
 }
 
 function bildir(mesaj, tur = 'basari') {

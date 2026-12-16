@@ -47,11 +47,11 @@
   function kartHtml(i) {
     const kapak = i.kapak
       ? `<img class="kapak" src="/${esc(i.kapak)}" alt="" loading="lazy">`
-      : '<div class="kapak" aria-hidden="true">⚽</div>';
+      : `<div class="kapak" aria-hidden="true">${ikon('saha')}</div>`;
     const fiyat = i.enDusukFiyat != null
       ? `<span class="fiyat">${tl(i.enDusukFiyat)}'den başlayan</span>` : '<span>Saha eklenmemiş</span>';
     const mesafe = benimKonum && konumu(i)
-      ? `<span>📍 ${mesafeKm(benimKonum, konumu(i)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km</span>` : '';
+      ? `<span>${ikon('konum')} ${mesafeKm(benimKonum, konumu(i)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km</span>` : '';
     return `
       <a class="isletme-kart" href="/saha.html?id=${i.id}" data-id="${i.id}">
         ${kapak}
@@ -88,7 +88,7 @@
       const m = L.marker(k).addTo(isaretKatmani);
       m.bindPopup(`<strong>${esc(i.ad)}</strong><br>${esc(konumMetni(i))}<br>
         ${i.enDusukFiyat != null ? esc(tl(i.enDusukFiyat)) + "'den başlayan<br>" : ''}
-        <a href="/saha.html?id=${i.id}">İncele ve randevu al →</a>`);
+        <a href="/saha.html?id=${i.id}">İncele ve randevu al ${ikon('ok-sag')}</a>`);
       isaretler.set(i.id, m);
       sinirlar.push(k);
     }

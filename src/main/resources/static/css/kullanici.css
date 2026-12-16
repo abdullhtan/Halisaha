@@ -19,7 +19,7 @@
 .ust-menu .hesap { margin-left: auto; display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
 .ust-menu .hesap .ad { color: var(--metin-2); }
 @media (max-width: 640px) {
-  .ust-menu .ic { padding: .55rem 3.75rem .55rem .9rem; gap: .5rem; }
+  .ust-menu .ic { padding: .8rem 3.75rem .55rem .9rem; gap: .5rem; }
   .ust-menu .hesap { margin-left: 0; width: 100%; justify-content: space-between; }
   .ust-menu .hesap .ad { display: none; }
 }
@@ -99,12 +99,15 @@
 .bilgi-listesi dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .kucuk-harita { height: 220px; margin-top: .75rem; }
 
-.randevu-kart { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.randevu-kart { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; }
 .randevu-kart .zaman { font-size: 1.05rem; font-weight: 650; }
-.randevu-kart .islemler { display: flex; gap: .5rem; align-items: flex-start; flex-wrap: wrap; }
+.randevu-kart .islemler { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: .75rem; }
+.randevu-kart .dugmeler { display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; text-align: right; max-width: 11rem; }
 .puan-secici { display: flex; gap: .25rem; font-size: 1.8rem; margin: .25rem 0 .75rem; }
 .puan-secici button { background: none; color: var(--hucre-bos-kenar); padding: 0; min-height: 0; border: none; font-size: inherit; line-height: 1; }
 .puan-secici button.secili { color: var(--yildiz); }
+.puan-secici button.secili .ikon { fill: currentColor; }
+.puan-secici .ikon { width: 1em; height: 1em; stroke-width: 1.6; }
 .puan-secici button:hover { background: none; }
 
 .sayfa .mesaj-duzen { height: calc(100vh - 10rem); }

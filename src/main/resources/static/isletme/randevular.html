@@ -6,6 +6,7 @@
   <title>Randevular · İşletme paneli</title>
   <link rel="stylesheet" href="/css/stil.css">
   <script src="/js/tema.js"></script>
+  <script src="/js/ikon.js"></script>
 </head>
 <body>
 <div class="panel">
@@ -22,9 +23,9 @@
       <div class="kart">
         <div class="baslik-satiri">
           <div class="takvim-ust">
-            <button type="button" class="ikinci" id="onceki-gun" aria-label="Önceki gün">◀</button>
+            <button type="button" class="ikinci" id="onceki-gun" aria-label="Önceki gün"><span data-ikon="geri"></span></button>
             <input type="date" id="gun">
-            <button type="button" class="ikinci" id="sonraki-gun" aria-label="Sonraki gün">▶</button>
+            <button type="button" class="ikinci" id="sonraki-gun" aria-label="Sonraki gün"><span data-ikon="ileri"></span></button>
             <button type="button" class="ikinci" id="bugun-dugme">Bugün</button>
           </div>
           <strong id="gun-yazi"></strong>

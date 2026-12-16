@@ -218,7 +218,7 @@ details.tablo-gorunum { margin-top: .75rem; font-size: .85rem; }
 details.tablo-gorunum summary { cursor: pointer; color: var(--metin-2); }
 details.tablo-gorunum table { margin-top: .5rem; }
 
-.yildiz { color: var(--yildiz); letter-spacing: 1px; }
+.yildiz { color: var(--yildiz); }
 .yorum { border-bottom: 1px solid var(--cizgi); padding: .9rem 0; }
 .yorum:last-child { border-bottom: none; }
 .yorum .ust { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
@@ -247,13 +247,25 @@ details.tablo-gorunum table { margin-top: .5rem; }
 
 .bos-durum { text-align: center; color: var(--metin-2); padding: 2rem 1rem; }
 
+.ikon { width: 1.1em; height: 1.1em; flex-shrink: 0; vertical-align: -.17em; }
+.logo { display: inline-flex; align-items: center; gap: .5rem; }
+.logo span { display: inline-flex; align-items: center; }
+.logo .ikon { width: 1.25em; height: 1.25em; }
+.marka .logo { justify-content: center; }
+.yildiz { display: inline-flex; gap: 1px; vertical-align: -.12em; }
+.yildiz .ikon { width: 1em; height: 1em; stroke-width: 1.6; }
+.yildiz .ikon.dolu { fill: currentColor; }
+.ikonlu-baslik { display: flex; align-items: center; gap: .5rem; }
+.ikon.basarili { color: var(--ana); width: 1.3em; height: 1.3em; }
+
 .tema-dugmesi {
   position: fixed; top: .9rem; right: 1rem; z-index: 800;
   width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; justify-content: center;
-  border-radius: 999px; font-size: 1.1rem;
+  border-radius: 999px; font-size: 1.15rem;
   background: var(--yuzey); color: var(--metin); border: 1px solid var(--cizgi); box-shadow: var(--golge);
 }
 .tema-dugmesi:hover { background: var(--uzerine-gel); }
+@media (max-width: 640px) { .tema-dugmesi { width: 2.25rem; height: 2.25rem; right: .75rem; } }
 .panel .icerik { padding-right: 4.25rem; }
 @media (max-width: 860px) { .panel .icerik { padding-right: 1rem; } }
 

@@ -18,7 +18,7 @@ const Ust = (() => {
     const kullanici = ben && ben.rol === 'KULLANICI';
     ust.innerHTML = `
       <div class="ic">
-        <a class="logo" href="/"><span>⚽</span> Halı Saha</a>
+        <a class="logo" href="/"><span>${ikon('saha')}</span> SahaBul</a>
         <nav>
           ${MENU.filter(([ad]) => ad === 'kesif' || kullanici).map(([ad, href, baslik]) => `
             <a href="${href}" class="${ad === sayfa ? 'secili' : ''}" ${ad === sayfa ? 'aria-current="page"' : ''}>

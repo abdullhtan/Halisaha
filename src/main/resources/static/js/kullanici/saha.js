@@ -21,12 +21,12 @@
   sayfa.innerHTML = `
     <div class="detay-ust">
       <div>
-        <a href="javascript:history.back()" class="kucuk">← Geri</a>
+        <a href="javascript:history.back()" class="kucuk">${ikon('ok-sol')} Geri</a>
         <h1>${esc(isletme.ad)}</h1>
         <div class="ikincil">${esc(konumMetni(isletme))}</div>
         <div style="margin-top:.35rem">${puanMetni(isletme.ortalamaPuan, isletme.yorumSayisi)}</div>
       </div>
-      <button type="button" class="ikinci" id="mesaj-at">💬 İşletmeye mesaj yaz</button>
+      <button type="button" class="ikinci" id="mesaj-at">${ikon('mesaj')} İşletmeye mesaj yaz</button>
     </div>
 
     ${isletme.fotograflar.length ? `<div class="galeri">${isletme.fotograflar.map((f) =>
@@ -183,7 +183,7 @@
         await Api.post('/api/kullanici/randevular', { sahaId: saha.id, tarih: seciliTarih, baslangic: bas });
         p.kapat();
         pencereAc(`
-          <h2>✅ Randevunuz alındı</h2>
+          <h2 class="ikonlu-baslik">${ikon('onay', 'basarili')} Randevunuz alındı</h2>
           <p>${esc(isletme.ad)} · ${esc(saha.ad)}<br>${esc(tarihMetni(seciliTarih, true))}, ${esc(bas)} – ${esc(bit)}</p>
           <div class="form-alt">
             <button type="button" class="ikinci" data-kapat>Kapat</button>

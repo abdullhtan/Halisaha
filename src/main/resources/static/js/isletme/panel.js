@@ -20,7 +20,7 @@ const Panel = (() => {
     const secenekler = isletmeler.map((i) =>
       `<option value="${i.id}" ${!yeniModu && secili && i.id === secili.id ? 'selected' : ''}>${esc(i.ad)}</option>`).join('');
     yan.innerHTML = `
-      <a class="logo" href="/isletme/index.html"><span>⚽</span> Halı Saha</a>
+      <a class="logo" href="/isletme/index.html"><span>${ikon('saha')}</span> SahaBul</a>
       ${isletmeler.length ? `
         <label>İşletme
           <select id="isletme-secici">${secenekler}<option value="yeni" ${yeniModu ? 'selected' : ''}>+ Yeni işletme ekle</option></select>
