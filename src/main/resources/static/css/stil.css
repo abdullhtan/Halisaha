@@ -52,7 +52,7 @@ h3 { font-size: 1rem; margin: 0 0 .5rem; }
 .sag { text-align: right; }
 .sayi { font-variant-numeric: tabular-nums; }
 
-.panel { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.panel { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
 .yan-menu {
   background: var(--yan-zemin); color: #e6f2e9; padding: 1.25rem 1rem;
   display: flex; flex-direction: column; gap: 1rem;
@@ -78,9 +78,17 @@ h3 { font-size: 1rem; margin: 0 0 .5rem; }
 .baslik-satiri h1 { margin: 0; }
 
 @media (max-width: 860px) {
-  .panel { grid-template-columns: 1fr; }
-  .yan-menu { position: static; height: auto; }
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .yan-menu { position: static; height: auto; padding: .75rem .9rem; gap: .6rem; padding-right: 4rem; }
+  .yan-menu nav { flex-direction: row; overflow-x: auto; gap: .25rem; margin: 0 -.9rem; padding: 0 .9rem; scrollbar-width: none; }
+  .yan-menu nav::-webkit-scrollbar { display: none; }
+  .yan-menu nav a { white-space: nowrap; flex-shrink: 0; gap: .4rem; padding: .45rem .7rem; }
+  .yan-menu .alt { font-size: .8rem; }
+  .yan-menu .alt button { margin-top: .4rem; width: auto; }
   .icerik { padding: 1rem; }
+  .takvim { border-spacing: 3px; }
+  .takvim .saat { padding-right: .25rem; }
+  .hucre { padding: .35rem .4rem; overflow-wrap: anywhere; }
 }
 
 .kart { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--yaricap); padding: 1.25rem; box-shadow: var(--golge); }
@@ -129,6 +137,15 @@ th, td { padding: .6rem .65rem; border-bottom: 1px solid var(--cizgi); text-alig
 th { font-weight: 600; color: var(--metin-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; background: var(--yuzey-2); }
 tr:last-child td { border-bottom: none; }
 td.islem { white-space: nowrap; text-align: right; }
+@media (max-width: 640px) {
+  table.mobil-kart thead { display: none; }
+  table.mobil-kart, table.mobil-kart tbody, table.mobil-kart tr, table.mobil-kart td { display: block; width: 100%; }
+  table.mobil-kart tr { border: 1px solid var(--cizgi); border-radius: var(--yaricap); padding: .6rem .75rem; margin-bottom: .75rem; }
+  table.mobil-kart td { border: none; padding: .3rem 0; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+  table.mobil-kart td[data-etiket]::before { content: attr(data-etiket); color: var(--metin-2); font-size: .82rem; flex-shrink: 0; }
+  table.mobil-kart td input { flex: 1; min-width: 0; width: auto !important; }
+  table.mobil-kart td.islem { white-space: normal; justify-content: flex-start; flex-wrap: wrap; padding-top: .5rem; }
+}
 
 .rozet { display: inline-block; padding: .12rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
 .rozet.ONAYLI, .rozet.AKTIF { background: var(--ana-acik); color: var(--ana-koyu); }

@@ -139,7 +139,7 @@
         <thead><tr><th></th>${m.sahalar.map((s) => `<th>${esc(s.ad)}<small>${tl(s.fiyat)}</small></th>`).join('')}</tr></thead>
         <tbody>${m.bloklar.map((b, i) => `
           <tr>
-            <td class="saat">${esc(b.baslangic)} – ${esc(b.bitis)}</td>
+            <td class="saat">${esc(b.baslangic)}<span class="ayrac"> – </span>${esc(b.bitis)}</td>
             ${m.sahalar.map((s) => {
               const d = s.bloklar[i].durum;
               const yazi = d === 'BOS' ? 'Boş' : d === 'DOLU' ? 'Dolu' : '—';

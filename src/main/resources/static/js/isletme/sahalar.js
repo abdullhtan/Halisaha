@@ -9,15 +9,15 @@ Panel.baslat('sahalar', async (isletme) => {
       kap.innerHTML = '<p class="bos-durum">Henüz saha yok. Randevu alınabilmesi için en az bir saha ekleyin.</p>';
       return;
     }
-    kap.innerHTML = `<table>
+    kap.innerHTML = `<table class="mobil-kart">
       <thead><tr><th>Saha adı</th><th>Blok fiyatı (₺)</th><th>Durum</th><th class="sag">İleri tarihli randevu</th><th class="sag">Toplam randevu</th><th></th></tr></thead>
       <tbody>${sahalar.map((s) => `
         <tr data-id="${s.id}">
-          <td><input name="ad" maxlength="100" value="${esc(s.ad)}" aria-label="Saha adı"></td>
-          <td><input name="fiyat" type="number" min="1" step="0.01" value="${esc(s.fiyat)}" style="width:8rem" aria-label="Fiyat"></td>
-          <td>${durumRozeti(s.aktif ? 'AKTIF' : 'PASIF')}</td>
-          <td class="sag sayi">${esc(s.gelecekRandevu)}</td>
-          <td class="sag sayi">${esc(s.toplamRandevu)}</td>
+          <td data-etiket="Saha adı"><input name="ad" maxlength="100" value="${esc(s.ad)}" aria-label="Saha adı"></td>
+          <td data-etiket="Blok fiyatı (₺)"><input name="fiyat" type="number" min="1" step="0.01" value="${esc(s.fiyat)}" style="width:8rem" aria-label="Fiyat"></td>
+          <td data-etiket="Durum">${durumRozeti(s.aktif ? 'AKTIF' : 'PASIF')}</td>
+          <td class="sag sayi" data-etiket="İleri tarihli randevu">${esc(s.gelecekRandevu)}</td>
+          <td class="sag sayi" data-etiket="Toplam randevu">${esc(s.toplamRandevu)}</td>
           <td class="islem">
             <button type="button" class="kucuk-buton" data-islem="kaydet">Kaydet</button>
             <button type="button" class="ikinci kucuk-buton" data-islem="aktiflik">${s.aktif ? 'Pasif yap' : 'Aktif yap'}</button>

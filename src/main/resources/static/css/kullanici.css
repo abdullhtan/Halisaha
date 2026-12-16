@@ -31,7 +31,7 @@
 .kesif .harita-kap { position: sticky; top: 4.5rem; }
 .kesif .harita { height: calc(100vh - 7rem); min-height: 360px; }
 @media (max-width: 900px) {
-  .kesif { grid-template-columns: 1fr; }
+  .kesif { grid-template-columns: minmax(0, 1fr); }
   .kesif .harita-kap { position: static; order: -1; }
   .kesif .harita { height: 300px; min-height: 0; }
 }
@@ -55,7 +55,7 @@
 .detay-ust { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: 1rem; }
 .detay-ust h1 { margin: 0 0 .3rem; }
 .detay-duzen { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
-@media (max-width: 900px) { .detay-duzen { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .detay-duzen { grid-template-columns: minmax(0, 1fr); } }
 .galeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .galeri img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; cursor: zoom-in; background: var(--notr-acik); }
 .buyuk-foto { max-width: min(1000px, 92vw); max-height: 85vh; border-radius: 8px; }
@@ -78,6 +78,16 @@
 .blok.GECMIS { background: var(--hucre-gecmis); color: var(--hucre-gecmis-metin); border: 1px solid transparent; cursor: not-allowed; opacity: 1; }
 .blok.DOLU:hover { background: var(--tehlike-acik); }
 .blok.GECMIS:hover { background: var(--hucre-gecmis); }
+@media (max-width: 640px) {
+  .gun-secici { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
+  .gun-secici button { min-width: 0; padding: .35rem .2rem; justify-content: center; }
+  .musaitlik { border-spacing: 3px; }
+  .musaitlik th { padding: .3rem .1rem; font-size: .8rem; }
+  .musaitlik .saat { padding-right: .25rem; line-height: 1.25; }
+  .musaitlik .saat .ayrac { display: block; height: 0; overflow: hidden; }
+  .blok { padding: .3rem .1rem; }
+  .detay-duzen .kart { padding: 1rem .75rem; }
+}
 .renk-aciklama { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--metin-2); margin-top: .5rem; }
 .renk-aciklama span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .3rem; vertical-align: -1px; }
 .renk-aciklama .r-bos::before { background: var(--hucre-bos); border: 1px dashed var(--hucre-dolu-kenar); }
@@ -86,7 +96,7 @@
 
 .bilgi-listesi { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; margin: 0; font-size: .92rem; }
 .bilgi-listesi dt { color: var(--metin-2); }
-.bilgi-listesi dd { margin: 0; }
+.bilgi-listesi dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .kucuk-harita { height: 220px; margin-top: .75rem; }
 
 .randevu-kart { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
