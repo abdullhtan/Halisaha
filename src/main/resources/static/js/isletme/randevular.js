@@ -1,10 +1,8 @@
-// Randevular: günlük tablo (sahalar x saat blokları) ve filtreli liste.
 Panel.baslat('randevular', async (isletme) => {
   const gunInput = document.getElementById('gun');
   const adrestekiGun = new URLSearchParams(location.search).get('tarih');
   let gun = /^\d{4}-\d{2}-\d{2}$/.test(adrestekiGun || '') ? adrestekiGun : bugunIso();
 
-  // ---------- Randevu ayrıntısı + iptal penceresi ----------
   function detayAc(r, sonra) {
     const iptalEdilebilir = r.durum === 'AKTIF' && r.gelecekte;
     const p = pencereAc(`
@@ -53,7 +51,6 @@ Panel.baslat('randevular', async (isletme) => {
     }
   }
 
-  // ---------- Günlük tablo ----------
   async function takvimYukle() {
     gunInput.value = gun;
     document.getElementById('gun-yazi').textContent = tarihMetni(gun, true);
@@ -107,7 +104,6 @@ Panel.baslat('randevular', async (isletme) => {
   document.getElementById('sonraki-gun').addEventListener('click', () => { gun = gunEkle(gun, 1); takvimYukle().catch(hataGoster); });
   document.getElementById('bugun-dugme').addEventListener('click', () => { gun = bugunIso(); takvimYukle().catch(hataGoster); });
 
-  // ---------- Liste ----------
   const filtre = document.getElementById('filtre');
   filtre.baslangic.value = bugunIso();
   filtre.bitis.value = gunEkle(bugunIso(), 30);
@@ -149,7 +145,6 @@ Panel.baslat('randevular', async (isletme) => {
   }
   filtre.addEventListener('submit', (e) => { e.preventDefault(); listeYukle().catch(hataGoster); });
 
-  // ---------- Sekmeler ----------
   document.querySelectorAll('[data-sekme]').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('[data-sekme]').forEach((x) => x.classList.toggle('secili', x === b));
     document.getElementById('sekme-gunluk').classList.toggle('gizli', b.dataset.sekme !== 'gunluk');

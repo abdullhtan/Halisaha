@@ -22,20 +22,10 @@ import com.halisaha.ortak.BlokHesaplayici;
 import com.halisaha.ortak.IsKuraliHatasi;
 import com.halisaha.ortak.Saat;
 
-/**
- * Kullanıcı tarafı: işletmeleri arama ve inceleme. Giriş istemez (GuvenlikAyarlari'nda GET için permitAll).
- * Sadece durum = 'ONAYLI' işletmeler ve aktif = 1 sahalar gösterilir.
- *
- * GET /api/isletmeler?ilId=&ilceId=&mahalleId=&q=      arama (harita + liste)
- * GET /api/isletmeler/{id}                              işletme detayı (sahalar, fotoğraflar, puan)
- * GET /api/isletmeler/{id}/musaitlik?tarih=2026-12-20   o gün her sahanın blokları: BOS / DOLU / GECMIS
- * GET /api/isletmeler/{id}/yorumlar                     yorumlar
- */
 @RestController
 @RequestMapping("/api/isletmeler")
 public class KesifController {
 
-    /** Kullanıcı en fazla bu kadar gün sonrası için randevu alabilir. */
     public static final int EN_FAZLA_GUN = 30;
 
     public record IsletmeOzet(long id, String ad, String adres, String mahalle, String ilce, String il,
@@ -55,7 +45,6 @@ public class KesifController {
     public record Yorum(long id, int puan, String yorum, LocalDateTime olusturma, String kullanici, String saha) {
     }
 
-    /** Puan ve yorum sayısı alt sorguları: yorum -> randevu -> saha -> işletme. */
     private static final String PUAN_ALT_SORGULARI = """
             (SELECT ROUND(AVG(y.puan), 1) FROM yorumlar y
                JOIN randevular r ON r.id = y.randevu_id
@@ -73,6 +62,10 @@ public class KesifController {
     public KesifController(JdbcTemplate jdbc, IsletmeDeposu isletmeDeposu) {
         this.jdbc = jdbc;
         this.isletmeDeposu = isletmeDeposu;
+    }
+
+    private static String benzer(String sutun) {
+        return "REPLACE(REPLACE(REPLACE(" + sutun + ", 'ı', 'i'), 'I', 'i'), 'İ', 'i') COLLATE utf8mb4_0900_ai_ci LIKE ?";
     }
 
     @GetMapping
@@ -105,8 +98,12 @@ public class KesifController {
             parametreler.add(ilId);
         }
         if (q != null && !q.isBlank()) {
-            String desen = "%" + q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-            sql.append(" AND (i.ad LIKE ? OR i.adres LIKE ? OR m.ad LIKE ? OR ilce.ad LIKE ?)");
+            String aranan = q.strip().replace("ı", "i").replace("I", "i").replace("İ", "i");
+            String desen = "%" + aranan.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+            sql.append(" AND (").append(benzer("i.ad")).append(" OR ").append(benzer("i.adres"))
+                    .append(" OR ").append(benzer("m.ad")).append(" OR ").append(benzer("ilce.ad"))
+                    .append(" OR ").append(benzer("il.ad")).append(")");
+            parametreler.add(desen);
             parametreler.add(desen);
             parametreler.add(desen);
             parametreler.add(desen);
@@ -156,11 +153,6 @@ public class KesifController {
         return cevap;
     }
 
-    /**
-     * Bir günün müsaitlik tablosu. Bloklar işletme paneliyle aynı yerden (BlokHesaplayici) gelir.
-     * Bir blok, o sahada onunla çakışan AKTIF bir randevu varsa DOLU sayılır (sadece aynı başlangıç değil,
-     * saat aralığı kesişmesi kontrol edilir).
-     */
     @GetMapping("/{id}/musaitlik")
     public Map<String, Object> musaitlik(@PathVariable long id,
                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tarih) {
@@ -170,7 +162,6 @@ public class KesifController {
 
         var bloklar = BlokHesaplayici.bloklar(i.acilisDakika(), i.kapanisDakika(), i.blokDakika());
 
-        // O gün bu işletmenin aktif randevuları: [sahaId, baslangic, bitis]
         List<long[]> doluAraliklar = jdbc.query("""
                 SELECT r.saha_id, r.baslangic, r.bitis
                 FROM randevular r
@@ -220,8 +211,6 @@ public class KesifController {
                 id);
     }
 
-    // ---------- yardımcılar (KullaniciRandevuController da kullanır) ----------
-
     Isletme onayliIsletme(long id) {
         return isletmeDeposu.bul(id)
                 .filter(i -> "ONAYLI".equals(i.durum()))
@@ -243,7 +232,6 @@ public class KesifController {
                 (rs, n) -> new Saha(rs.getLong("id"), rs.getString("ad"), rs.getBigDecimal("fiyat")), isletmeId);
     }
 
-    /** "Ahmet Yılmaz" -> "Ahmet Y." (yorumlarda tam soyad gösterilmez). */
     static String kisaAd(String adSoyad) {
         if (adSoyad == null || adSoyad.isBlank()) {
             return "Kullanıcı";

@@ -28,13 +28,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.halisaha.ortak.IsKuraliHatasi;
 import com.halisaha.ortak.OturumKullanici;
 
-/**
- * İşletme fotoğrafları. Dosya diske kaydedilir, veritabanında sadece yolu tutulur
- * (örn. "uploads/isletme1/3f2a....jpg"). Tarayıcı "/" + dosya_yolu adresinden açar.
- * GET    /api/panel/isletmeler/{id}/fotograflar
- * POST   /api/panel/isletmeler/{id}/fotograflar   multipart, alan adı "dosya"
- * DELETE /api/panel/fotograflar/{fotoId}
- */
 @RestController
 @RequestMapping("/api/panel")
 public class FotografController {
@@ -82,7 +75,7 @@ public class FotografController {
             throw IsKuraliHatasi.cakisma("En fazla " + EN_FAZLA_FOTOGRAF + " fotoğraf yüklenebilir.");
         }
 
-        String uzanti = resimTuru(dosya); // içeriğe bakarak: jpg, png ya da webp
+        String uzanti = resimTuru(dosya);
         String klasorAdi = "isletme" + isletmeId;
         String dosyaAdi = UUID.randomUUID() + "." + uzanti;
         Path klasor = kok.resolve(klasorAdi);
@@ -120,7 +113,7 @@ public class FotografController {
         }
         Path dosya = kok.resolve(dosyaYolu.substring("uploads/".length())).normalize();
         if (!dosya.startsWith(kok)) {
-            return; // klasör dışına çıkan yol, dokunma
+            return;
         }
         try {
             Files.deleteIfExists(dosya);
@@ -129,7 +122,6 @@ public class FotografController {
         }
     }
 
-    /** Dosyanın ilk baytlarına bakarak gerçekten resim olup olmadığını anlar. */
     private static String resimTuru(MultipartFile dosya) throws IOException {
         byte[] b = new byte[12];
         int okunan;

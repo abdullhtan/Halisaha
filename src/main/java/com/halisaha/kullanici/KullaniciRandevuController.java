@@ -33,18 +33,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Kullanıcının randevuları ve yorumları (sadece rol = KULLANICI).
- * POST /api/kullanici/randevular               {sahaId, tarih, baslangic}   randevu al
- * GET  /api/kullanici/randevular               benim randevularım
- * POST /api/kullanici/randevular/{id}/iptal    kullanıcı iptali (başlangıçtan en geç 3 saat önce)
- * POST /api/kullanici/randevular/{id}/yorum    {puan, yorum}  (randevu bittikten sonra, bir kez)
- */
 @RestController
 @RequestMapping("/api/kullanici")
 public class KullaniciRandevuController {
 
-    /** Randevu başlangıcına bu kadar saatten az kaldıysa kullanıcı iptal edemez. */
     public static final int IPTAL_SON_SAAT = 3;
 
     public record RandevuIstegi(
@@ -88,15 +80,6 @@ public class KullaniciRandevuController {
         this.kesif = kesif;
     }
 
-    /**
-     * Randevu alma. Kontroller:
-     *  1) saha aktif ve işletmesi onaylı,
-     *  2) tarih bugün ile 30 gün sonrası arasında, saat henüz geçmemiş,
-     *  3) saat işletmenin bloklarından biri (BlokHesaplayici.gecerliBlokMu),
-     *  4) o sahada bu aralıkla çakışan aktif randevu yok.
-     * Saha satırı FOR UPDATE ile kilitlenir: aynı sahaya aynı anda gelen iki istek sırayla işlenir.
-     * Yine de çakışma olursa UNIQUE(saha_id, tarih, baslangic, aktif_anahtar) kısıtı engeller.
-     */
     @PostMapping("/randevular")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
@@ -160,10 +143,6 @@ public class KullaniciRandevuController {
                 """, KullaniciRandevuController::satir, ben.getId());
     }
 
-    /**
-     * Kullanıcı iptali. aktif_anahtar NULL yapılır ki aynı saat başkası tarafından tekrar alınabilsin
-     * (UNIQUE kısıtı NULL değerleri birbirine eşit saymaz).
-     */
     @PostMapping("/randevular/{id}/iptal")
     @Transactional
     public Randevu iptalEt(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long id) {
@@ -220,7 +199,6 @@ public class KullaniciRandevuController {
         int puanDeger = rs.getInt("puan");
         Integer puan = rs.wasNull() ? null : puanDeger;
 
-        // 24:00 bitişi de doğru hesaplansın diye gün başına dakika ekleniyor (LocalTime kullanılmıyor).
         LocalDateTime baslangicZamani = tarih.atStartOfDay().plusMinutes(bas);
         LocalDateTime bitisZamani = tarih.atStartOfDay().plusMinutes(bit);
         LocalDateTime simdi = LocalDateTime.now(Saat.BOLGE);

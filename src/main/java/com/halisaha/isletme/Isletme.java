@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.halisaha.ortak.Saat;
 
-/** isletmeler tablosundaki bir satır + konum adları (mahalle, ilçe, il). */
 public record Isletme(
         long id,
         long sahipId,

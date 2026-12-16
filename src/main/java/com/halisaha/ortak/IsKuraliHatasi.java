@@ -2,10 +2,6 @@ package com.halisaha.ortak;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Kullanıcıya gösterilecek bir hata. Mesajı olduğu gibi JSON olarak döner:
- * { "mesaj": "..." }
- */
 public class IsKuraliHatasi extends RuntimeException {
 
     private final HttpStatus durum;

@@ -22,25 +22,13 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 import com.halisaha.auth.KullaniciDeposu;
 
-/**
- * Giriş oturum (session) çerezi ile tutulur. API adresleri rol ile korunur:
- *  /api/auth/**, /api/konum/**  -> herkese açık
- *  GET /api/isletmeler/**       -> herkese açık (kullanıcı tarafı arama / inceleme)
- *  /api/kullanici/**            -> sadece KULLANICI (randevu, yorum, mesaj)
- *  /api/panel/**                -> sadece ISLETME
- *  /api/admin/**                -> sadece ADMIN
- *  /api/** (geri kalan)         -> giriş yapmış herkes (kullanıcı tarafı buraya eklenecek)
- * HTML/CSS/JS dosyaları herkese açık. Sayfalar giriş yoksa JS ile giriş sayfasına yönlendirir.
- *
- * CSRF: sunucu XSRF-TOKEN çerezini yazar, js/api.js bunu X-XSRF-TOKEN başlığı olarak geri gönderir.
- */
 @Configuration
 public class GuvenlikAyarlari {
 
     @Bean
     SecurityFilterChain filtreZinciri(HttpSecurity http) throws Exception {
         var csrfIsleyici = new CsrfTokenRequestAttributeHandler();
-        csrfIsleyici.setCsrfRequestAttributeName(null); // token her istekte yüklensin, çerez hep yazılsın
+        csrfIsleyici.setCsrfRequestAttributeName(null);
 
         http
             .csrf(c -> c
@@ -48,7 +36,6 @@ public class GuvenlikAyarlari {
                 .csrfTokenRequestHandler(csrfIsleyici))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/**", "/api/konum/**").permitAll()
-                // Kullanıcı tarafı: işletme arama/inceleme herkese açık, randevu/mesaj sadece KULLANICI
                 .requestMatchers(HttpMethod.GET, "/api/isletmeler", "/api/isletmeler/**").permitAll()
                 .requestMatchers("/api/kullanici/**").hasRole("KULLANICI")
                 .requestMatchers("/api/panel/**").hasRole("ISLETME")

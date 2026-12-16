@@ -20,7 +20,6 @@ class BlokHesaplayiciTest {
 
     @Test
     void artanSureBlokOlmaz() {
-        // 10:00-23:00 arası 90 dk: 8 blok (son blok 20:30-22:00), 22:00-23:00 boşta kalır
         var bloklar = BlokHesaplayici.bloklar(600, 1380, 90);
         assertEquals(8, bloklar.size());
         assertEquals("22:00", bloklar.get(7).bitisMetin());

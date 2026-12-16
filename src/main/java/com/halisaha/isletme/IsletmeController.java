@@ -17,13 +17,6 @@ import com.halisaha.ortak.OturumKullanici;
 
 import jakarta.validation.Valid;
 
-/**
- * İşletme sahibinin kendi işletmeleri.
- * GET  /api/panel/isletmeler        sahip olduğum işletmeler
- * POST /api/panel/isletmeler        yeni işletme ekle (BEKLEMEDE olarak)
- * GET  /api/panel/isletmeler/{id}   işletme bilgileri
- * PUT  /api/panel/isletmeler/{id}   işletme bilgilerini güncelle
- */
 @RestController
 @RequestMapping("/api/panel/isletmeler")
 public class IsletmeController {

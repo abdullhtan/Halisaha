@@ -18,15 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.halisaha.ortak.OturumKullanici;
 import com.halisaha.sohbet.SohbetServisi;
 
-/**
- * Kullanıcının işletmelerle sohbeti (sadece rol = KULLANICI). Asıl iş SohbetServisi'nde,
- * işletme paneli de aynı servisi kullanıyor.
- * POST /api/kullanici/isletmeler/{isletmeId}/sohbet       sohbeti bul ya da aç -> {sohbetId}
- * GET  /api/kullanici/sohbetler                           sohbet listesi
- * GET  /api/kullanici/sohbetler/{id}/mesajlar?sonId=0     mesajlar
- * POST /api/kullanici/sohbetler/{id}/mesajlar  {icerik}   mesaj gönder
- * GET  /api/kullanici/okunmamis                           üst menüdeki rozet için
- */
 @RestController
 @RequestMapping("/api/kullanici")
 public class KullaniciSohbetController {

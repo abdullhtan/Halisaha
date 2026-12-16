@@ -22,16 +22,11 @@ public class AuthServisi {
         this.sifreleyici = sifreleyici;
     }
 
-    /** Normal kullanıcı kaydı (rol = KULLANICI). Kullanıcı tarafı bunu kullanır. */
     @Transactional
     public long kullaniciKaydet(AuthIstekleri.Kayit k) {
         return kaydet(k, "KULLANICI");
     }
 
-    /**
-     * İşletme başvurusu: önce rolü ISLETME olan kullanıcı, sonra durumu BEKLEMEDE olan işletme eklenir.
-     * İkisi tek transaction içinde: işletme eklenemezse kullanıcı da eklenmez.
-     */
     @Transactional
     public long isletmeKaydet(AuthIstekleri.IsletmeKayit k) {
         long sahipId = kaydet(k.sahip(), "ISLETME");

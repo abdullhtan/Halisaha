@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Giriş/kayıt formlarından gelen JSON gövdeleri. */
 public final class AuthIstekleri {
 
     private AuthIstekleri() {
@@ -26,7 +25,6 @@ public final class AuthIstekleri {
             @Size(max = 20, message = "Telefon en fazla 20 karakter.") String telefon) {
     }
 
-    /** İşletme başvurusu: sahibin hesabı + işletmenin bilgileri birlikte gelir. */
     public record IsletmeKayit(
             @Valid @NotNull(message = "Sahip bilgileri eksik.") Kayit sahip,
             @Valid @NotNull(message = "İşletme bilgileri eksik.") IsletmeIstegi isletme) {

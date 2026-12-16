@@ -1,8 +1,3 @@
-// Kullanıcı tarafı sayfalarının ortak üst menüsü. Her sayfa şunu çağırır:
-//   const ben = await Ust.baslat('kesif');                       // giriş isteğe bağlı, ben = null olabilir
-//   const ben = await Ust.baslat('randevular', { girisGerekli: true });
-// ben: GET /api/auth/ben cevabı ({id, adSoyad, eposta, rol}) ya da null.
-
 const Ust = (() => {
   const MENU = [
     ['kesif', '/', 'Sahalar'],
@@ -44,7 +39,7 @@ const Ust = (() => {
     const cikis = document.getElementById('cikis');
     if (cikis) {
       cikis.addEventListener('click', async () => {
-        try { await Api.post('/api/auth/cikis'); } catch { /* yoksay */ }
+        try { await Api.post('/api/auth/cikis'); } catch {}
         location.href = '/';
       });
     }
@@ -59,7 +54,7 @@ const Ust = (() => {
         rozet.textContent = adet;
         rozet.classList.toggle('gizli', !adet);
       }
-    } catch { /* rozet önemli değil */ }
+    } catch {}
   }
 
   async function baslat(sayfa, { girisGerekli = false } = {}) {
@@ -70,10 +65,9 @@ const Ust = (() => {
     }
     if (girisGerekli && !ben) {
       location.href = girisAdresi();
-      return new Promise(() => {}); // yönlendirme bitene kadar sayfa devam etmesin
+      return new Promise(() => {});
     }
     if (girisGerekli && ben.rol !== 'KULLANICI') {
-      // İşletme / admin hesabı kullanıcı sayfasına girdiyse kendi paneline gitsin
       location.href = PANEL[ben.rol] || '/';
       return new Promise(() => {});
     }
@@ -86,7 +80,6 @@ const Ust = (() => {
   return { baslat, okunmamisGuncelle, girisAdresi, ben: () => ben };
 })();
 
-// Yıldız + sayı: 4.3 -> ★★★★☆ 4,3 (12)
 function puanMetni(ortalama, sayi) {
   if (ortalama === null || ortalama === undefined || !Number(sayi)) return '<span class="ikincil">Henüz yorum yok</span>';
   return `${yildizlar(ortalama)} <strong>${Number(ortalama).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}</strong>

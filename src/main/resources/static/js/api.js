@@ -1,6 +1,3 @@
-// Ortak yardımcılar: API çağrıları, CSRF, bildirimler, biçimlendirme.
-// Kullanıcı tarafı sayfaları da bu dosyayı kullanabilir.
-
 function csrfCerezi() {
   const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
   return m ? decodeURIComponent(m[1]) : null;
@@ -11,7 +8,6 @@ const Api = {
     const secenek = { method: yontem, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
     if (yontem !== 'GET') {
       if (!csrfCerezi()) {
-        // Çerez henüz yoksa bir GET ile alınır (sunucu her yanıtta yazar).
         await fetch('/api/konum/iller', { credentials: 'same-origin' });
       }
       secenek.headers['X-XSRF-TOKEN'] = csrfCerezi() || '';
@@ -46,7 +42,6 @@ const Api = {
   sil(url) { return this.istek('DELETE', url); },
 };
 
-// --- HTML'e güvenli yazı (XSS'e karşı her kullanıcı verisi bundan geçmeli) ---
 function esc(deger) {
   if (deger === null || deger === undefined) return '';
   return String(deger)
@@ -54,7 +49,6 @@ function esc(deger) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// --- Biçimlendirme ---
 const paraBicimi = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 2 });
 function tl(deger) { return paraBicimi.format(Number(deger || 0)); }
 
@@ -97,7 +91,6 @@ function yildizlar(puan) {
   return `<span class="yildiz" aria-label="${p} / 5">${'★'.repeat(p)}${'☆'.repeat(5 - p)}</span>`;
 }
 
-// --- Bildirim ---
 function bildir(mesaj, tur = 'basari') {
   let kap = document.getElementById('bildirimler');
   if (!kap) {
@@ -114,7 +107,6 @@ function bildir(mesaj, tur = 'basari') {
 }
 function hataGoster(e) { bildir(e.message || String(e), 'hata'); }
 
-// --- Basit pencere (modal). icerikHtml güvenli olmalı (esc ile hazırlanmış). ---
 function pencereAc(icerikHtml) {
   const arka = document.createElement('div');
   arka.className = 'pencere-arka';
@@ -128,7 +120,6 @@ function pencereAc(icerikHtml) {
   return { el: arka.querySelector('.pencere'), kapat };
 }
 
-// --- Grafik ipucu (hover) ---
 function ipucuBagla(kapsayici) {
   let ipucu = document.querySelector('.ipucu');
   if (!ipucu) {

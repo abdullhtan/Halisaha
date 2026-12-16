@@ -7,17 +7,13 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/**
- * Giriş yapmış kullanıcı. Controller'larda şöyle alınır:
- * {@code @AuthenticationPrincipal OturumKullanici ben}
- */
 public class OturumKullanici implements UserDetails {
 
     private final long id;
     private final String adSoyad;
     private final String eposta;
     private final String sifreHash;
-    private final String rol; // KULLANICI, ISLETME, ADMIN
+    private final String rol;
 
     public OturumKullanici(long id, String adSoyad, String eposta, String sifreHash, String rol) {
         this.id = id;

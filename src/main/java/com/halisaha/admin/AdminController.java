@@ -15,11 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.halisaha.isletme.IsletmeDeposu;
 import com.halisaha.ortak.IsKuraliHatasi;
 
-/**
- * Basit admin sayfası: işletme başvurularını onaylama / reddetme.
- * GET  /api/admin/isletmeler?durum=BEKLEMEDE
- * POST /api/admin/isletmeler/{id}/durum   {"durum": "ONAYLI" | "REDDEDILDI" | "BEKLEMEDE"}
- */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {

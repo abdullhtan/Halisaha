@@ -1,5 +1,3 @@
-// Kullanıcının işletmelerle sohbetleri. İşletme panelindeki mesajlar.js ile aynı mantık:
-// açık sohbet 4 saniyede, liste 10 saniyede bir yenilenir; sadece yeni mesajlar (sonId'den sonrası) alınır.
 (async () => {
   await Ust.baslat('mesajlar', { girisGerekli: true });
 
@@ -33,7 +31,7 @@
   function mesajEkle(m) {
     const balon = document.createElement('div');
     balon.className = 'balon' + (m.benim ? ' benim' : '');
-    balon.textContent = m.icerik; // textContent: HTML olarak yorumlanmaz
+    balon.textContent = m.icerik;
     const zaman = document.createElement('span');
     zaman.className = 'zaman';
     zaman.textContent = zamanMetni(m.gonderim);

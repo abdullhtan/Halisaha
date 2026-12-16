@@ -46,7 +46,7 @@
     }
     document.getElementById('ben').textContent = ben.eposta;
     document.getElementById('cikis').addEventListener('click', async () => {
-      try { await Api.post('/api/auth/cikis'); } catch { /* yoksay */ }
+      try { await Api.post('/api/auth/cikis'); } catch {}
       location.href = '/giris.html';
     });
 

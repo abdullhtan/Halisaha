@@ -1,4 +1,3 @@
-// Panel ana sayfası (özet).
 const AY_ADLARI = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 
 function ayAdi(anahtar) {
@@ -11,7 +10,6 @@ function kart(etiket, deger, not = '') {
     <div class="deger">${esc(deger)}</div>${not ? `<div class="not">${esc(not)}</div>` : ''}</div>`;
 }
 
-// Tek serili sütun grafik: her sütunun üstünde değeri, üzerine gelince ayrıntı, altında tablo görünümü.
 function sutunGrafik(kap, veriler) {
   const enBuyuk = Math.max(1, ...veriler.map((v) => Number(v.aktif)));
   kap.innerHTML = `
@@ -35,7 +33,6 @@ function sutunGrafik(kap, veriler) {
   ipucuBagla(kap);
 }
 
-// Tek serili yatay çubuk grafik.
 function cubukGrafik(kap, veriler) {
   if (!veriler.length) {
     kap.innerHTML = '<p class="bos-durum">Henüz randevu yok.</p>';

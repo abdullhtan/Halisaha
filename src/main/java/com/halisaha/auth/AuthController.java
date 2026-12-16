@@ -24,14 +24,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-/**
- * POST /api/auth/giris          {eposta, sifre}
- * POST /api/auth/cikis          (GuvenlikAyarlari içinde)
- * GET  /api/auth/ben            giriş yapan kullanıcı, yoksa 401
- * POST /api/auth/kayit          normal kullanıcı kaydı
- * POST /api/auth/isletme-kayit  işletme başvurusu
- * Kayıttan sonra kullanıcı otomatik olarak giriş yapmış olur.
- */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -84,7 +76,7 @@ public class AuthController {
             throw new IsKuraliHatasi(HttpStatus.UNAUTHORIZED, "E-posta veya şifre hatalı.");
         }
         istek.getSession(true);
-        istek.changeSessionId(); // oturum sabitleme saldırısına karşı
+        istek.changeSessionId();
         var baglam = SecurityContextHolder.createEmptyContext();
         baglam.setAuthentication(a);
         SecurityContextHolder.setContext(baglam);

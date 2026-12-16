@@ -1,4 +1,3 @@
-// Sahalar: ekleme, ad/fiyat düzenleme, aktif/pasif, silme.
 Panel.baslat('sahalar', async (isletme) => {
   document.getElementById('blok-bilgi').textContent =
     `Fiyat bir blok içindir (${isletme.blokDakika} dakika).`;

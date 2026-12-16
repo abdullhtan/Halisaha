@@ -34,12 +34,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/**
- * İşletmeye gelen randevular.
- * GET  /api/panel/isletmeler/{id}/takvim?tarih=2026-12-12         günlük tablo: sahalar x saat blokları
- * GET  /api/panel/isletmeler/{id}/randevular?baslangic=&bitis=&sahaId=&durum=   liste
- * POST /api/panel/randevular/{randevuId}/iptal  {sebep}              işletme iptali
- */
 @RestController
 @RequestMapping("/api/panel")
 public class RandevuController {
@@ -92,7 +86,6 @@ public class RandevuController {
                 ORDER BY r.baslangic
                 """, RandevuController::satir, isletmeId, gun);
 
-        // Aktif sahalar + o gün randevusu olan pasif sahalar
         Set<Long> randevuluSahalar = new HashSet<>();
         randevular.forEach(r -> randevuluSahalar.add(r.sahaId()));
 
@@ -130,7 +123,6 @@ public class RandevuController {
         cevap.put("blokDakika", isletme.blokDakika());
         cevap.put("bloklar", bloklar.stream().map(b -> Map.of("baslangic", b.baslangicMetin(), "bitis", b.bitisMetin())).toList());
         cevap.put("sahalar", tablo);
-        // Eski blok ayarlarıyla alınmış ve bugünkü bloklara oturmayan randevular (normalde boş olur)
         cevap.put("bloklaraUymayan", yerlesmeyen);
         return cevap;
     }
@@ -169,10 +161,6 @@ public class RandevuController {
         return jdbc.query(sql.toString(), RandevuController::satir, parametreler.toArray());
     }
 
-    /**
-     * İşletme iptali. aktif_anahtar NULL yapılınca aynı saat tekrar alınabilir hale gelir
-     * (UNIQUE(saha_id, tarih, baslangic, aktif_anahtar) kısıtı NULL'ları eşit saymaz).
-     */
     @PostMapping("/randevular/{randevuId}/iptal")
     @Transactional
     public Randevu iptalEt(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long randevuId,

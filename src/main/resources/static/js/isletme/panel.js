@@ -1,8 +1,3 @@
-// İşletme panelinin ortak iskeleti: giriş kontrolü, yan menü, işletme seçici.
-// Her panel sayfası şunu çağırır:
-//   Panel.baslat('randevular', async (isletme) => { ... });
-// isletme: seçili işletmenin bilgileri (GET /api/panel/isletmeler/{id} cevabı).
-
 const Panel = (() => {
   const MENU = [
     ['ozet', '/isletme/index.html', 'Özet'],
@@ -21,8 +16,6 @@ const Panel = (() => {
 
   function menuCiz(sayfa) {
     const yan = document.getElementById('yan-menu');
-    // Yeni işletme ekleme sayfasında listede "+ Yeni işletme ekle" seçili görünür; böylece
-    // mevcut işletmelerden biri seçilince değer değişir ve panele dönülür.
     const yeniModu = sayfa === 'bilgiler' && new URLSearchParams(location.search).has('yeni');
     const secenekler = isletmeler.map((i) =>
       `<option value="${i.id}" ${!yeniModu && secili && i.id === secili.id ? 'selected' : ''}>${esc(i.ad)}</option>`).join('');
@@ -57,7 +50,7 @@ const Panel = (() => {
       });
     }
     document.getElementById('cikis').addEventListener('click', async () => {
-      try { await Api.post('/api/auth/cikis'); } catch { /* yoksay */ }
+      try { await Api.post('/api/auth/cikis'); } catch {}
       localStorage.removeItem(ANAHTAR);
       location.href = '/giris.html';
     });
@@ -85,14 +78,9 @@ const Panel = (() => {
         rozet.textContent = toplam;
         rozet.classList.toggle('gizli', toplam === 0);
       }
-    } catch { /* menü rozeti için hata gösterme */ }
+    } catch {}
   }
 
-  /**
-   * @param sayfa  menüde seçili görünecek sayfa adı
-   * @param baslatici  async (isletme) => {}  sayfaya özel kod
-   * @param secenek  { isletmesiz: true } işletmesi olmayan sahip de sayfayı görebilsin (bilgiler sayfası)
-   */
   async function baslat(sayfa, baslatici, secenek = {}) {
     const icerik = document.getElementById('icerik');
     try {

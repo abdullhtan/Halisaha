@@ -1,4 +1,3 @@
-// İşletmenin gelen kutusu. Canlı sohbet: açık sohbet 4 saniyede, liste 10 saniyede bir yenilenir.
 Panel.baslat('mesajlar', async (isletme) => {
   const listeKap = document.getElementById('sohbetler');
   const akis = document.getElementById('akis');
@@ -30,7 +29,7 @@ Panel.baslat('mesajlar', async (isletme) => {
   function mesajEkle(m) {
     const balon = document.createElement('div');
     balon.className = 'balon' + (m.benim ? ' benim' : '');
-    balon.textContent = m.icerik; // textContent: HTML olarak yorumlanmaz
+    balon.textContent = m.icerik;
     const zaman = document.createElement('span');
     zaman.className = 'zaman';
     zaman.textContent = zamanMetni(m.gonderim);
@@ -44,8 +43,8 @@ Panel.baslat('mesajlar', async (isletme) => {
     const istenenSohbet = seciliId;
     try {
       const yeni = await Api.get(`/api/panel/sohbetler/${istenenSohbet}/mesajlar?sonId=${sonId}`);
-      if (istenenSohbet !== seciliId) return; // bu arada başka sohbete geçildi
-      const gelenler = yeni.filter((m) => m.id > sonId); // aynı mesaj iki kez eklenmesin
+      if (istenenSohbet !== seciliId) return;
+      const gelenler = yeni.filter((m) => m.id > sonId);
       if (gelenler.length) {
         const enAltta = akis.scrollHeight - akis.scrollTop - akis.clientHeight < 60;
         gelenler.forEach(mesajEkle);
@@ -68,7 +67,7 @@ Panel.baslat('mesajlar', async (isletme) => {
     form.classList.remove('gizli');
     await yeniMesajlariAl(true);
     akis.scrollTop = akis.scrollHeight;
-    await listeYukle(); // okunmamış sayıları sıfırlansın
+    await listeYukle();
     Panel.okunmamisGuncelle();
     form.icerik.focus();
   }

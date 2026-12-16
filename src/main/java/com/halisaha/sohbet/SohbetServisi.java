@@ -9,14 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.halisaha.ortak.IsKuraliHatasi;
 
-/**
- * Kullanıcı ile işletme arasındaki sohbet. İKİ TARAF DA BU SERVİSİ KULLANIR:
- * işletme tarafı IsletmeSohbetController'dan, kullanıcı tarafı kendi controller'ından çağırır.
- *
- * Bir sohbetin iki tarafı var: sohbetler.kullanici_id ve işletmenin sahibi (isletmeler.sahip_id).
- * Mesajları sadece bu iki kişi okuyup yazabilir.
- * Canlı sohbet: sayfa birkaç saniyede bir mesajlar(sohbetId, ben, sonId) çağırır ve sadece yeni mesajları alır.
- */
 @Service
 public class SohbetServisi {
 
@@ -33,10 +25,6 @@ public class SohbetServisi {
         this.jdbc = jdbc;
     }
 
-    /**
-     * Kullanıcı ile işletme arasındaki sohbetin id'si, yoksa açar (kullanıcı tarafı için).
-     * UNIQUE(kullanici_id, isletme_id) sayesinde aynı ikili için ikinci sohbet açılamaz.
-     */
     @Transactional
     public long sohbetBulVeyaAc(long kullaniciId, long isletmeId) {
         jdbc.update("INSERT IGNORE INTO sohbetler (kullanici_id, isletme_id) VALUES (?, ?)", kullaniciId, isletmeId);
@@ -44,9 +32,6 @@ public class SohbetServisi {
                 Long.class, kullaniciId, isletmeId);
     }
 
-    /**
-     * sonId'den sonraki mesajlar (sonId = 0 ise hepsi). Karşı tarafın mesajları okundu işaretlenir.
-     */
     @Transactional
     public List<Mesaj> mesajlar(long sohbetId, long benId, long sonId) {
         taraflariKontrolEt(sohbetId, benId);

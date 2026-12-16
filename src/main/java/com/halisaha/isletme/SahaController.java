@@ -28,16 +28,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Sahalar.
- * GET    /api/panel/isletmeler/{isletmeId}/sahalar
- * POST   /api/panel/isletmeler/{isletmeId}/sahalar   {ad, fiyat}
- * PUT    /api/panel/sahalar/{sahaId}                 {ad, fiyat, aktif}
- * DELETE /api/panel/sahalar/{sahaId}                 sadece hiç randevusu olmayan saha silinir
- *
- * Randevusu olan saha silinemez (randevular.saha_id yabancı anahtarında CASCADE yok).
- * Bunun yerine aktif = 0 yapılır, saha yeni randevuya kapanır ama geçmiş kayıtlar durur.
- */
 @RestController
 @RequestMapping("/api/panel")
 public class SahaController {
@@ -123,7 +113,6 @@ public class SahaController {
         jdbc.update("DELETE FROM sahalar WHERE id = ?", sahaId);
     }
 
-    /** Sahanın işletmesini bulur ve giriş yapanın o işletmenin sahibi olduğunu kontrol eder. */
     private long sahaninIsletmesi(long sahaId, long sahipId) {
         List<Long> id = jdbc.query("""
                 SELECT s.isletme_id FROM sahalar s

@@ -21,10 +21,6 @@ public class IsletmeServisi {
         return depo.sahibinIsletmeleri(sahipId);
     }
 
-    /**
-     * İşletmeyi getirir, ama sadece giriş yapan kişi sahibiyse. Panelin her işleminde önce bu çağrılır,
-     * böylece bir işletme sahibi başka işletmenin verisine ulaşamaz.
-     */
     public Isletme sahipKontrolluGetir(long isletmeId, long sahipId) {
         return depo.bul(isletmeId)
                 .filter(i -> i.sahipId() == sahipId)
@@ -47,8 +43,6 @@ public class IsletmeServisi {
         boolean saatlerDegisti = acilis != eski.acilisDakika() || kapanis != eski.kapanisDakika()
                 || b.blokDakika() != eski.blokDakika();
         if (saatlerDegisti) {
-            // İleri tarihli randevular yeni bloklara uymuyorsa değişikliğe izin verme.
-            // Aksi halde eski ve yeni bloklar üst üste binebilir (örn. 19:30-21:00 ile 20:00-21:00).
             long uymayan = depo.gelecekAktifRandevuSaatleri(isletmeId).stream()
                     .filter(r -> !BlokHesaplayici.gecerliBlokMu(acilis, kapanis, b.blokDakika(), r[0], r[1]))
                     .count();
@@ -58,7 +52,6 @@ public class IsletmeServisi {
             }
         }
 
-        // Reddedilen işletme bilgilerini düzeltirse yeniden onaya düşer.
         String durum = "REDDEDILDI".equals(eski.durum()) ? "BEKLEMEDE" : eski.durum();
         depo.guncelle(isletmeId, b, durum);
         return depo.bul(isletmeId).orElseThrow();

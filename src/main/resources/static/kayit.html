@@ -41,10 +41,9 @@
 <script src="/js/api.js"></script>
 <script>
   const geri = new URLSearchParams(location.search).get('geri');
-  const guvenliGeri = geri && geri.startsWith('/') && !geri.startsWith('//') ? geri : '/';
-  if (geri) document.getElementById('giris-bag').href = '/giris.html?geri=' + encodeURIComponent(geri);
+  const guvenliGeri = geri && /^\/(?![\/\\])/.test(geri) ? geri : '/';
+  if (guvenliGeri !== '/') document.getElementById('giris-bag').href = '/giris.html?geri=' + encodeURIComponent(guvenliGeri);
 
-  // Zaten giriş yapılmışsa ana sayfaya
   Api.get('/api/auth/ben').then(() => { location.href = guvenliGeri; }).catch(() => {});
 
   document.getElementById('kayit-formu').addEventListener('submit', async (e) => {

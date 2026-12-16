@@ -12,7 +12,6 @@ import org.springframework.stereotype.Repository;
 
 import com.halisaha.ortak.Saat;
 
-/** isletmeler tablosu. Konum adları mahalle -> ilçe -> il JOIN'i ile gelir. */
 @Repository
 public class IsletmeDeposu {
 
@@ -83,12 +82,10 @@ public class IsletmeDeposu {
                 b.blokDakika(), durum, id);
     }
 
-    /** Admin onayı / reddi. */
     public int durumDegistir(long id, String durum) {
         return jdbc.update("UPDATE isletmeler SET durum = ? WHERE id = ?", durum, id);
     }
 
-    /** Admin listesi: durum null ise hepsi. Sahibin adı ve e-postası da gelir. */
     public List<java.util.Map<String, Object>> adminListesi(String durum) {
         String sql = """
                 SELECT i.id, i.ad, i.durum, i.telefon, i.adres, i.olusturma,
@@ -107,10 +104,6 @@ public class IsletmeDeposu {
         return jdbc.queryForList(sql + " WHERE i.durum = ? ORDER BY i.olusturma DESC", durum);
     }
 
-    /**
-     * Bu işletmenin henüz bitmemiş aktif randevularının saatleri (dakika olarak).
-     * Çalışma saatleri / blok süresi değiştirilirken yeni bloklara uyup uymadıklarına bakılır.
-     */
     public List<int[]> gelecekAktifRandevuSaatleri(long isletmeId) {
         return jdbc.query("""
                 SELECT r.baslangic, r.bitis
@@ -130,7 +123,6 @@ public class IsletmeDeposu {
                 rs.getInt("mahalle_id"), rs.getString("mahalle"), rs.getInt("ilce_id"), rs.getString("ilce"),
                 rs.getInt("il_id"), rs.getString("il"),
                 rs.getBigDecimal("enlem"), rs.getBigDecimal("boylam"),
-                // TIME sütunları metin olarak okunuyor: '24:00:00' LocalTime'a sığmıyor.
                 Saat.metin(Saat.dakika(rs.getString("acilis_saati"))),
                 Saat.metin(Saat.dakika(rs.getString("kapanis_saati"))),
                 rs.getInt("blok_dakika"), rs.getString("durum"),

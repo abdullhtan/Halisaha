@@ -1,12 +1,9 @@
-/* Kullanıcı tarafı sayfaları. stil.css'ten SONRA yüklenir, renkler stil.css değişkenlerinden gelir. */
-
-/* ---------- Üst menü ---------- */
 .ust-menu {
   position: sticky; top: 0; z-index: 700;
   background: var(--yuzey); border-bottom: 1px solid var(--cizgi); box-shadow: var(--golge);
 }
 .ust-menu .ic {
-  max-width: 1280px; margin: 0 auto; padding: .6rem 4.25rem .6rem 1.25rem; /* sağda tema düğmesine yer */
+  max-width: 1280px; margin: 0 auto; padding: .6rem 4.25rem .6rem 1.25rem;
   display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
 }
 .ust-menu .logo { font-weight: 750; font-size: 1.15rem; color: var(--ana-koyu); text-decoration: none; display: flex; gap: .45rem; align-items: center; }
@@ -30,7 +27,6 @@
 .sayfa { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
 @media (max-width: 640px) { .sayfa { padding: 1rem .9rem 2.5rem; } }
 
-/* ---------- Ana sayfa: liste + harita ---------- */
 .kesif { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1rem; align-items: start; }
 .kesif .harita-kap { position: sticky; top: 4.5rem; }
 .kesif .harita { height: calc(100vh - 7rem); min-height: 360px; }
@@ -56,7 +52,6 @@
 .isletme-kart .fiyat { color: var(--ana-koyu); font-weight: 650; }
 @media (max-width: 480px) { .isletme-kart { grid-template-columns: 96px 1fr; } .isletme-kart .kapak { width: 96px; height: 80px; } }
 
-/* ---------- İşletme detay ---------- */
 .detay-ust { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: 1rem; }
 .detay-ust h1 { margin: 0 0 .3rem; }
 .detay-duzen { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
@@ -94,7 +89,6 @@
 .bilgi-listesi dd { margin: 0; }
 .kucuk-harita { height: 220px; margin-top: .75rem; }
 
-/* ---------- Randevularım ---------- */
 .randevu-kart { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .randevu-kart .zaman { font-size: 1.05rem; font-weight: 650; }
 .randevu-kart .islemler { display: flex; gap: .5rem; align-items: flex-start; flex-wrap: wrap; }
@@ -103,10 +97,8 @@
 .puan-secici button.secili { color: var(--yildiz); }
 .puan-secici button:hover { background: none; }
 
-/* Kullanıcı mesajlar sayfasında yükseklik üst menüye göre */
 .sayfa .mesaj-duzen { height: calc(100vh - 10rem); }
 @media (max-width: 860px) { .sayfa .mesaj-duzen { height: auto; } }
 
-/* Leaflet açılır penceresi karanlık temada da okunsun */
 .leaflet-popup-content { color: #1c1f1b; }
 .leaflet-popup-content a { color: #166534; font-weight: 600; }

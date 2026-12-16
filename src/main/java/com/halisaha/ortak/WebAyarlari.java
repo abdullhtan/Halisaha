@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Yüklenen fotoğrafları /uploads/... adresinden sunar. */
 @Configuration
 public class WebAyarlari implements WebMvcConfigurer {
 
@@ -20,7 +19,8 @@ public class WebAyarlari implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry kayit) {
+        String yer = yuklemeKlasoru.toUri().toString();
         kayit.addResourceHandler("/uploads/**")
-                .addResourceLocations(yuklemeKlasoru.toUri().toString());
+                .addResourceLocations(yer.endsWith("/") ? yer : yer + "/");
     }
 }

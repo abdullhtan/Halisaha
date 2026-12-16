@@ -1,7 +1,3 @@
-// Aydınlık / karanlık tema. Her sayfada <head> içinde, stil.css'ten hemen sonra yüklenir:
-//   <script src="/js/tema.js"></script>
-// Seçim tarayıcıda saklanır; hiç seçilmemişse işletim sisteminin ayarı kullanılır.
-// Sağ üste tema düğmesini kendisi ekler.
 (() => {
   const ANAHTAR = 'tema';
   const kok = document.documentElement;
@@ -22,7 +18,7 @@
     }
   }
 
-  uygula(); // sayfa çizilmeden önce: beyaz parlama olmasın
+  uygula();
   sistemKoyu.addEventListener('change', () => { if (!secilen()) uygula(); });
 
   document.addEventListener('DOMContentLoaded', () => {

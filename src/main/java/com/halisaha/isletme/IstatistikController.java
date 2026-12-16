@@ -18,14 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.halisaha.ortak.OturumKullanici;
 import com.halisaha.ortak.Saat;
 
-/**
- * Panel ana sayfası ve yorumlar. Sorguların çoğu JOIN + GROUP BY + toplama fonksiyonu kullanıyor.
- * GET /api/panel/isletmeler/{id}/ozet
- * GET /api/panel/isletmeler/{id}/yorumlar
- *
- * Not: randevularda fiyat ayrıca saklanmadığı için gelir, sahanın ŞU ANKİ fiyatıyla hesaplanır
- * (tahmini gelir). Fiyat değişirse geçmiş aylar da yeni fiyatla görünür.
- */
 @RestController
 @RequestMapping("/api/panel/isletmeler/{isletmeId}")
 public class IstatistikController {
@@ -46,7 +38,6 @@ public class IstatistikController {
 
         Map<String, Object> cevap = new LinkedHashMap<>();
 
-        // 1) Özet kartları
         cevap.put("kartlar", jdbc.queryForMap("""
                 SELECT
                   (SELECT COUNT(*) FROM randevular r JOIN sahalar s ON s.id = r.saha_id
@@ -73,7 +64,6 @@ public class IstatistikController {
                 isletmeId, buAy.atDay(1), buAy.atEndOfMonth(),
                 isletmeId, isletmeId, isletmeId, isletmeId));
 
-        // 2) Son 6 ayın randevu ve iptal sayıları (boş aylar 0 olarak eklenir)
         YearMonth ilkAy = buAy.minusMonths(5);
         List<Map<String, Object>> aylar = jdbc.queryForList("""
                 SELECT DATE_FORMAT(r.tarih, '%Y-%m') AS ay,
@@ -96,7 +86,6 @@ public class IstatistikController {
         }
         cevap.put("aylik", aylik);
 
-        // 3) Hangi saat blokları daha çok tercih ediliyor
         cevap.put("saatler", jdbc.queryForList("""
                 SELECT TIME_FORMAT(r.baslangic, '%H:%i') AS saat, COUNT(*) AS adet
                 FROM randevular r
@@ -106,7 +95,6 @@ public class IstatistikController {
                 ORDER BY r.baslangic
                 """, isletmeId));
 
-        // 4) Saha bazında randevu ve gelir
         cevap.put("sahalar", jdbc.queryForList("""
                 SELECT s.ad, s.aktif, COUNT(r.id) AS randevu, COALESCE(SUM(s.fiyat * (r.id IS NOT NULL)), 0) AS gelir
                 FROM sahalar s
@@ -116,8 +104,6 @@ public class IstatistikController {
                 ORDER BY randevu DESC, s.ad
                 """, isletmeId));
 
-        // 5) En çok randevu alan kullanıcılar (iptal edilenler sayılmaz, ilk 10)
-        //    Sıra: randevu sayısı (çoktan aza) -> son randevunun tarih+saati (yeniden eskiye) -> ad (alfabetik)
         cevap.put("enCokRandevu", jdbc.queryForList("""
                 SELECT k.ad_soyad AS adSoyad, k.telefon, COUNT(*) AS randevu,
                        DATE_FORMAT(MAX(r.tarih), '%Y-%m-%d') AS sonRandevu
@@ -136,7 +122,6 @@ public class IstatistikController {
     @GetMapping("/yorumlar")
     public Map<String, Object> yorumlar(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long isletmeId) {
         isletmeler.sahipKontrolluGetir(isletmeId, ben.getId());
-        // Yorum -> randevu -> saha -> işletme ve randevu -> kullanıcı (yorumda kullanıcı/işletme tutulmuyor, 3NF)
         List<Map<String, Object>> liste = jdbc.queryForList("""
                 SELECT y.id, y.puan, y.yorum, y.olusturma,
                        k.ad_soyad AS kullaniciAd, s.ad AS saha, DATE_FORMAT(r.tarih, '%Y-%m-%d') AS randevuTarihi

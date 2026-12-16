@@ -31,27 +31,22 @@
 </div>
 <script src="/js/api.js"></script>
 <script>
-  // Giriş sonrası role göre yönlendirme. Kullanıcı tarafı sayfaları hazır olunca KULLANICI hedefi değiştirilebilir.
   const HEDEF = { ISLETME: '/isletme/index.html', ADMIN: '/admin/index.html', KULLANICI: '/' };
 
   function guvenliGeri() {
     const geri = new URLSearchParams(location.search).get('geri');
-    // Sadece site içi adreslere dön (başka siteye yönlendirmeyi engelle)
-    return geri && geri.startsWith('/') && !geri.startsWith('//') ? geri : null;
+    return geri && /^\/(?![\/\\])/.test(geri) ? geri : null;
   }
 
   function yonlendir(rol) {
     const geri = guvenliGeri();
     const rolOn = { ISLETME: '/isletme/', ADMIN: '/admin/' };
-    // Geri adresi başka bir rolün sayfasıysa role ait ana sayfaya git
     const geriUygun = geri && (!Object.values(rolOn).some((on) => geri.startsWith(on)) || geri.startsWith(rolOn[rol] || '#'));
     location.href = geriUygun ? geri : (HEDEF[rol] || '/');
   }
 
-  // Kayıt bağlantısı da geri adresini taşısın (kayıttan sonra kaldığı sayfaya dönsün)
   if (guvenliGeri()) document.getElementById('kayit-bag').href = '/kayit.html?geri=' + encodeURIComponent(guvenliGeri());
 
-  // Zaten giriş yapılmışsa doğrudan yönlendir
   Api.get('/api/auth/ben').then((ben) => yonlendir(ben.rol)).catch(() => {});
 
   document.getElementById('giris-formu').addEventListener('submit', async (e) => {

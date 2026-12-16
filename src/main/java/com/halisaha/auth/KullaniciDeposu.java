@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 
 import com.halisaha.ortak.OturumKullanici;
 
-/** kullanicilar tablosu. */
 @Repository
 public class KullaniciDeposu {
 
@@ -34,7 +33,6 @@ public class KullaniciDeposu {
         return adet != null && adet > 0;
     }
 
-    /** Yeni kullanıcı ekler, oluşan id'yi döndürür. */
     public long ekle(String adSoyad, String eposta, String sifreHash, String telefon, String rol) {
         var anahtar = new GeneratedKeyHolder();
         jdbc.update(con -> {

@@ -28,9 +28,7 @@
 <script src="/js/isletme/panel.js"></script>
 <script src="/js/isletme/isletme-formu.js"></script>
 <script>
-  // ?yeni=1 ise yeni işletme ekleme formu, değilse seçili işletmenin düzenleme formu.
   Panel.baslat('bilgiler', async (isletme) => {
-    // Hiç işletmesi olmayan sahip de bu sayfada yeni işletme ekler.
     const yeni = new URLSearchParams(location.search).has('yeni') || !isletme;
     const mevcut = yeni ? null : isletme;
     if (yeni) {

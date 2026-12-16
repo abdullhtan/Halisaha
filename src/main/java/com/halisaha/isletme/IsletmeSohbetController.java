@@ -18,12 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.halisaha.ortak.OturumKullanici;
 import com.halisaha.sohbet.SohbetServisi;
 
-/**
- * İşletmenin gelen kutusu.
- * GET  /api/panel/isletmeler/{id}/sohbetler                 sohbet listesi (son mesaj + okunmamış sayısı)
- * GET  /api/panel/sohbetler/{sohbetId}/mesajlar?sonId=0     mesajlar (sonId'den sonrakiler)
- * POST /api/panel/sohbetler/{sohbetId}/mesajlar  {icerik}   mesaj gönder
- */
 @RestController
 @RequestMapping("/api/panel")
 public class IsletmeSohbetController {

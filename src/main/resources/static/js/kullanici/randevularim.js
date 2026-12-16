@@ -1,4 +1,3 @@
-// Randevularım: yaklaşan / geçmiş / iptal edilen. İptal ve yorum yapma buradan.
 (async () => {
   await Ust.baslat('randevular', { girisGerekli: true });
 
@@ -51,7 +50,6 @@
       b.textContent = b.textContent.replace(/\s*\(\d+\)$/, '') + (adet ? ` (${adet})` : '');
     });
     let secilen = randevular.filter(SEKMELER[sekme]);
-    // Yaklaşanlar en yakından, diğerleri en yeniden başlasın (sunucu yeniden eskiye gönderiyor)
     if (sekme === 'yaklasan') secilen = secilen.reverse();
     liste.innerHTML = secilen.length ? secilen.map(kartHtml).join('') : `<div class="kart bos-durum">${BOS_MESAJ[sekme]}</div>`;
 

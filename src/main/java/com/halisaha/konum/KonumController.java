@@ -10,14 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * İl -> ilçe -> mahalle açılır listeleri için (herkese açık).
- * GET /api/konum/iller
- * GET /api/konum/iller/{ilId}/ilceler
- * GET /api/konum/ilceler/{ilceId}/mahalleler
- * GET /api/konum/mahalleler/{mahalleId}   seçili mahallenin ilçe ve il bilgisi (formu doldurmak için)
- * GET /api/konum/eslestir?ilId=&ilce=&mahalle=   haritadaki adresi kayıtlarla eşleştir
- */
 @RestController
 @RequestMapping("/api/konum")
 public class KonumController {
@@ -30,11 +22,6 @@ public class KonumController {
         this.servis = servis;
     }
 
-    /**
-     * Haritada tıklanan yerin adresini il / ilçe / mahalle kayıtlarıyla eşleştirir.
-     * Örnek: /api/konum/eslestir?ilId=34&ilce=Kadıköy&mahalle=Caferağa Mahallesi&mahalle=Bahariye
-     * (ilce ve mahalle birden çok verilebilir, öncelik sırasıyla denenir)
-     */
     @GetMapping("/eslestir")
     public KonumServisi.Eslesme eslestir(@RequestParam int ilId,
             @RequestParam(defaultValue = "") List<String> ilce,

@@ -8,10 +8,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * İşletme ekleme / düzenleme formu. Saatler "SS:DD" biçiminde gelir (kapanış en geç "24:00").
- * Konum: il -> ilçe -> mahalle listelerinden seçilir, sadece mahalle id gelir (ilçe ve il ondan bulunur).
- */
 public record IsletmeIstegi(
         @NotBlank(message = "İşletme adı boş olamaz.") @Size(max = 150, message = "İşletme adı en fazla 150 karakter.") String ad,
         @Size(max = 5000, message = "Açıklama en fazla 5000 karakter.") String aciklama,

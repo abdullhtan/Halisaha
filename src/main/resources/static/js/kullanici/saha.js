@@ -1,4 +1,3 @@
-// İşletme detayı: bilgiler, fotoğraflar, müsaitlik tablosu (randevu alma), yorumlar, mesaj gönderme.
 (async () => {
   const ben = await Ust.baslat('kesif');
   const sayfa = document.getElementById('sayfa');
@@ -17,9 +16,8 @@
 
   let seciliTarih = new URLSearchParams(location.search).get('tarih') || bugunIso();
   const sonTarih = gunEkle(bugunIso(), isletme.enFazlaGun);
-  if (seciliTarih < bugunIso() || seciliTarih > sonTarih) seciliTarih = bugunIso();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(seciliTarih) || seciliTarih < bugunIso() || seciliTarih > sonTarih) seciliTarih = bugunIso();
 
-  // ---------- İskelet ----------
   sayfa.innerHTML = `
     <div class="detay-ust">
       <div>
@@ -39,7 +37,7 @@
         <section class="kart">
           <div class="baslik-satiri" style="margin-bottom:.5rem">
             <h2 style="margin:0">Randevu al</h2>
-            <input type="date" id="tarih" min="${bugunIso()}" max="${sonTarih}" value="${seciliTarih}" aria-label="Tarih seç">
+            <input type="date" id="tarih" min="${bugunIso()}" max="${sonTarih}" value="${esc(seciliTarih)}" aria-label="Tarih seç">
           </div>
           <div class="gun-secici" id="gunler"></div>
           ${isletme.sahalar.length ? '' : '<div class="uyari sari">Bu işletme henüz randevuya açık saha eklememiş.</div>'}
@@ -76,7 +74,6 @@
       </aside>
     </div>`;
 
-  // ---------- Harita ----------
   if (isletme.enlem != null) {
     const k = [Number(isletme.enlem), Number(isletme.boylam)];
     const h = L.map('harita', { scrollWheelZoom: false }).setView(k, 15);
@@ -86,14 +83,12 @@
     L.marker(k).addTo(h);
   }
 
-  // ---------- Fotoğrafı büyüt ----------
   sayfa.querySelectorAll('.galeri img').forEach((img) => img.addEventListener('click', () => {
     const p = pencereAc(`<img class="buyuk-foto" src="${esc(img.getAttribute('src'))}" alt="">`);
     p.el.classList.add('genis');
     p.el.addEventListener('click', p.kapat);
   }));
 
-  // ---------- Mesaj ----------
   document.getElementById('mesaj-at').addEventListener('click', async () => {
     if (!ben) { location.href = Ust.girisAdresi(); return; }
     if (!kullanici) { bildir('Mesaj göndermek için kullanıcı hesabıyla giriş yapın.', 'hata'); return; }
@@ -103,7 +98,6 @@
     } catch (hata) { hataGoster(hata); }
   });
 
-  // ---------- Gün seçici (bugünden itibaren 7 gün) + tarih kutusu ----------
   const tarihKutusu = document.getElementById('tarih');
   function gunleriCiz() {
     const gunler = [];
@@ -130,7 +124,6 @@
   }
   tarihKutusu.addEventListener('change', () => tarihSec(tarihKutusu.value));
 
-  // ---------- Müsaitlik tablosu: satırlar saat blokları, sütunlar sahalar ----------
   const kap = document.getElementById('musaitlik');
   let yuklemeSira = 0;
   async function musaitlikYukle() {
@@ -204,7 +197,6 @@
     });
   }
 
-  // ---------- Yorumlar ----------
   async function yorumlariYukle() {
     const yorumlar = await Api.get(`/api/isletmeler/${id}/yorumlar`);
     document.getElementById('yorumlar').innerHTML = yorumlar.length
@@ -219,6 +211,5 @@
 
   gunleriCiz();
   await Promise.all([musaitlikYukle(), yorumlariYukle()]).catch(hataGoster);
-  // Başkası aynı saati alırsa tablo kendiliğinden güncellensin
   setInterval(() => { if (!document.querySelector('.pencere-arka')) musaitlikYukle().catch(() => {}); }, 30000);
 })();

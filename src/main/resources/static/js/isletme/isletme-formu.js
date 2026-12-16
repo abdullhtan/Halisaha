@@ -1,8 +1,3 @@
-// İşletme bilgileri formu. Hem başvuru sayfası hem "İşletme bilgileri" sayfası kullanır.
-//   const form = await IsletmeFormu.olustur(kapsayiciElement, mevcutIsletmeVeyaNull);
-//   const govde = form.deger();   // hata varsa Error fırlatır
-// Sayfada Leaflet (harita) yüklü olmalı.
-
 const IsletmeFormu = (() => {
   function saatSecenekleri(secili, gunSonuDahil) {
     const dakikalar = [];
@@ -84,8 +79,6 @@ const IsletmeFormu = (() => {
         <p class="kucuk ikincil" id="blok-onizleme" style="margin:.75rem 0 0"></p>
       </fieldset>`;
 
-    // --- Adres arama (OpenStreetMap Nominatim) ---
-    // Kullanım kuralı: saniyede en fazla 1 istek. İstekler sıraya alınır, sonuçlar saklanır.
     const NOMINATIM = 'https://nominatim.openstreetmap.org';
     const onbellek = new Map();
     let sonIstek = Promise.resolve();
@@ -107,7 +100,6 @@ const IsletmeFormu = (() => {
       return liste[0] || null;
     }
 
-    // --- İl -> ilçe -> mahalle listeleri ---
     const $ = (ad) => kap.querySelector(`[name="${ad}"]`);
     const il = $('il');
     const ilce = $('ilce');
@@ -147,7 +139,6 @@ const IsletmeFormu = (() => {
       await mahalleleriYukle(m.ilceId, m.mahalleId);
     }
 
-    // --- Harita ---
     let konum = m.enlem != null && m.boylam != null ? [Number(m.enlem), Number(m.boylam)] : null;
     const konumYazi = kap.querySelector('#konum-yazi');
     const harita = L.map(kap.querySelector('#konum-haritasi')).setView(konum || [39.0, 35.2], konum ? 16 : 6);
@@ -174,7 +165,6 @@ const IsletmeFormu = (() => {
     }
     const durumYaz = (yazi) => { durum.textContent = yazi; };
 
-    // Listeden seçilen bölgeye git. Mahalle seçildiyse işaretçiyi mahallenin ortasına koy.
     let bolgeSira = 0;
     async function bolgeyeGit(isaretleKoy) {
       const sira = ++bolgeSira;
@@ -188,7 +178,7 @@ const IsletmeFormu = (() => {
         let yer = mahalleAd ? await yerBul([mahalleAd, ilceAd, ilAd]) : null;
         if (!yer && ilce.value) yer = await yerBul([ilceAd || ilAd, ilAd]);
         if (!yer) yer = await yerBul([ilAd]);
-        if (sira !== bolgeSira) return; // bu arada başka bir seçim yapıldı
+        if (sira !== bolgeSira) return;
         if (!yer) { durumYaz('Bu bölge haritada bulunamadı, yeri elle işaretleyin.'); return; }
         const [g1, g2, b1, b2] = yer.boundingbox.map(Number);
         harita.fitBounds([[g1, b1], [g2, b2]], { maxZoom: 16 });
@@ -213,11 +203,10 @@ const IsletmeFormu = (() => {
     });
     mahalle.addEventListener('change', () => bolgeyeGit(Boolean(mahalle.value)));
 
-    // Haritadan seçilen noktanın il / ilçe / mahallesini bulup listeleri doldur.
     let adresSira = 0;
     async function adresiDoldur() {
       const sira = ++adresSira;
-      bolgeSira++; // bekleyen "bölgeye git" işlemi artık işaretçiyi taşımasın
+      bolgeSira++;
       durumYaz('Adres bulunuyor...');
       try {
         const yer = await nominatim(`/reverse?zoom=17&addressdetails=1&lat=${konum[0].toFixed(6)}&lon=${konum[1].toFixed(6)}`);
@@ -255,10 +244,8 @@ const IsletmeFormu = (() => {
       konumYaz();
     });
     konumYaz();
-    // Form gizli bir alanda çizilirse harita boyutu sonradan düzelsin
     setTimeout(() => harita.invalidateSize(), 200);
 
-    // --- Blok önizleme ---
     const onizleme = kap.querySelector('#blok-onizleme');
     function blokOnizle() {
       const a = saatDakika($('acilis').value);
