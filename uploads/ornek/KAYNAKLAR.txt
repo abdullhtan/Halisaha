@@ -1,0 +1,12 @@
+Örnek işletme fotoğrafları - kaynaklar
+Hepsi Wikimedia Commons'tan alınmıştır, boyutları küçültülmüştür.
+
+bostanci-arena-1.jpg: "Kids playing at a Indoor Soccer Complex.jpg", KeepActive Australia from Melbourne, VIC, Australia, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kids_playing_at_a_Indoor_Soccer_Complex.jpg
+bostanci-arena-2.jpg: "Artificial Turf Football Field at Regent's International School Bangkok.jpg", TheRegentsInternationalSchoolBangkok, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Artificial_Turf_Football_Field_at_Regent%27s_International_School_Bangkok.jpg
+ortakoy-gol-park-1.jpg: "Indoor soccer singapore z.JPG", chensiyuan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Indoor_soccer_singapore_z.JPG
+ortakoy-gol-park-2.jpg: "50 Shades of Green (16165998424).jpg", Peter Trimming from Croydon, England, CC BY 2.0, https://commons.wikimedia.org/wiki/File:50_Shades_of_Green_(16165998424).jpg
+atasehir-spor-1.jpg: "Globe BGC Turf.jpg", Hariboneagle927, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Globe_BGC_Turf.jpg
+atasehir-spor-2.jpg: "20220924 Soccer match artificial turf field Bethany Lutheran College Mankato Minnesota.jpg", Bethany Lutheran College, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:20220924_Soccer_match_artificial_turf_field_Bethany_Lutheran_College_Mankato_Minnesota.jpg
+yesilkoy-sahil-1.jpg: "Kaukajärvi artificial turf pitch.jpg", DaysBrief205, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kaukaj%C3%A4rvi_artificial_turf_pitch.jpg
+goztepe-yildiz-1.jpg: "Kaukajärvi artificial turf pitch (view from a hill).jpg", DaysBrief205, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kaukaj%C3%A4rvi_artificial_turf_pitch_(view_from_a_hill).jpg
+goztepe-yildiz-2.jpg: "Artificial turf.jpg", Gustamons, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Artificial_turf.jpg

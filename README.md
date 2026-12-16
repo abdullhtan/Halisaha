@@ -28,7 +28,8 @@ Veritabanı şeması **değiştirilmedi**, uygulama yukarıdaki `halisaha.sql` i
 2. Veritabanını yukarıdaki gibi oluşturun, **ardından şu iki dosyayı da sırayla çalıştırın:**
    - `veritabani/baslangic_verisi.sql`: 81 il (id = plaka kodu) ve bir admin hesabı
    - `veritabani/konum_verisi.sql`: Türkiye'nin bütün ilçeleri (973) ve mahalle / köyleri (~73 bin, 3 MB)
-   - (isteğe bağlı) `veritabani/ornek_isletmeler.sql`: 5 onaylı örnek işletme ve 12 saha. İşletme hesaplarının şifresi `admin123`.
+   - (isteğe bağlı) `veritabani/ornek_isletmeler.sql`: İstanbul'da 5 onaylı örnek işletme, 12 saha ve fotoğrafları
+     (`uploads/ornek/`, kaynaklar `uploads/ornek/KAYNAKLAR.txt`). İşletme hesaplarının şifresi `admin123`.
 
    Kaynak: [ayhanbaris/il-ilce-semt-mahalle-veritabani](https://github.com/ayhanbaris/il-ilce-semt-mahalle-veritabani) (2021, kamu malı).
    İşletme formunda il -> ilçe -> mahalle listeden seçilir. Seçilen yer haritada gösterilir; haritaya tıklanınca da

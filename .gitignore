@@ -1,5 +1,6 @@
 target/
-uploads/
+uploads/*
+!uploads/ornek/
 *.log
 .idea/
 *.iml
