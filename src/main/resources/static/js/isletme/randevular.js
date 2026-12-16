@@ -120,7 +120,7 @@ Panel.baslat('randevular', async (isletme) => {
     const aktif = liste.filter((r) => r.durum === 'AKTIF');
     document.getElementById('liste-ozet').textContent =
       `${liste.length} randevu (${aktif.length} aktif). Aktif randevuların tahmini tutarı: ${tl(aktif.reduce((t, r) => t + Number(r.fiyat), 0))}`
-      + (liste.length >= 1000 ? ' — ilk 1000 kayıt gösteriliyor, aralığı daraltın.' : '');
+      + (liste.length >= 1000 ? '. İlk 1000 kayıt gösteriliyor, aralığı daraltın.' : '');
     const kayitlar = {};
     document.getElementById('liste').innerHTML = liste.length
       ? `<table><thead><tr><th>Tarih</th><th>Saat</th><th>Saha</th><th>Kullanıcı</th><th>Telefon</th><th>Durum</th><th class="sag">Fiyat</th><th></th></tr></thead><tbody>

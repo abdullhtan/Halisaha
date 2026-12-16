@@ -56,6 +56,7 @@ public class RandevuController {
 
     private static final Set<String> DURUMLAR = Set.of("AKTIF", "KULLANICI_IPTAL", "ISLETME_IPTAL");
 
+    // Randevuyu saha, kullanıcı ve varsa yorum puanıyla getiren ortak SELECT (yorum yoksa da gelsin diye LEFT JOIN)
     private static final String RANDEVU_SECIM = """
             SELECT r.id, r.saha_id, s.ad AS saha_ad, r.kullanici_id, k.ad_soyad, k.telefon, k.eposta,
                    r.tarih, r.baslangic, r.bitis, r.durum, r.iptal_sebebi, r.olusturma, s.fiyat, y.puan
@@ -81,6 +82,7 @@ public class RandevuController {
 
         var bloklar = BlokHesaplayici.bloklar(isletme.acilisDakika(), isletme.kapanisDakika(), isletme.blokDakika());
 
+        // Takvim için seçilen günün aktif randevuları
         List<Randevu> randevular = jdbc.query(RANDEVU_SECIM + """
                 WHERE s.isletme_id = ? AND r.tarih = ? AND r.durum = 'AKTIF'
                 ORDER BY r.baslangic
@@ -91,6 +93,7 @@ public class RandevuController {
 
         record SahaSatiri(long id, String ad, BigDecimal fiyat, boolean aktif) {
         }
+        // Takvimde gösterilecek sahalar
         List<SahaSatiri> sahalar = jdbc.query(
                 "SELECT id, ad, fiyat, aktif FROM sahalar WHERE isletme_id = ? ORDER BY ad",
                 (rs, i) -> new SahaSatiri(rs.getLong("id"), rs.getString("ad"), rs.getBigDecimal("fiyat"), rs.getBoolean("aktif")),
@@ -143,6 +146,7 @@ public class RandevuController {
             throw IsKuraliHatasi.gecersiz("En fazla 1 yıllık aralık seçilebilir.");
         }
 
+        // Randevu listesi: tarih aralığı her zaman var, saha ve durum seçildiyse filtre olarak eklenir
         StringBuilder sql = new StringBuilder(RANDEVU_SECIM)
                 .append(" WHERE s.isletme_id = ? AND r.tarih BETWEEN ? AND ?");
         List<Object> parametreler = new ArrayList<>(List.of(isletmeId, bas, son));
@@ -165,6 +169,7 @@ public class RandevuController {
     @Transactional
     public Randevu iptalEt(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long randevuId,
                            @Valid @RequestBody IptalIstegi istek) {
+        // İptal edilecek randevu bu işletme sahibine mi ait
         Randevu r = jdbc.query(RANDEVU_SECIM + """
                 JOIN isletmeler i ON i.id = s.isletme_id
                 WHERE r.id = ? AND i.sahip_id = ?
@@ -178,6 +183,7 @@ public class RandevuController {
         if (!r.gelecekte()) {
             throw IsKuraliHatasi.cakisma("Başlamış ya da geçmiş bir randevu iptal edilemez.");
         }
+        // İşletme randevuyu iptal eder, aktif_anahtar NULL olunca o saat tekrar alınabilir
         int guncellenen = jdbc.update("""
                 UPDATE randevular
                 SET durum = 'ISLETME_IPTAL', iptal_sebebi = ?, aktif_anahtar = NULL
@@ -186,6 +192,7 @@ public class RandevuController {
         if (guncellenen == 0) {
             throw IsKuraliHatasi.cakisma("Randevu bu sırada değişti, sayfayı yenileyin.");
         }
+        // Randevunun iptalden sonraki halini döner
         return jdbc.query(RANDEVU_SECIM + " WHERE r.id = ?", RandevuController::satir, randevuId).get(0);
     }
 

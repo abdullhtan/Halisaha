@@ -58,6 +58,7 @@ public class KullaniciRandevuController {
                           boolean gelecekte, boolean iptalEdilebilir, boolean yorumYapilabilir) {
     }
 
+    // Kullanıcının randevusunu işletme, adres (mahalle, ilçe, il) ve varsa yorumuyla getiren ortak SELECT
     private static final String RANDEVU_SECIM = """
             SELECT r.id, i.id AS isletme_id, i.ad AS isletme_ad, i.telefon AS isletme_telefon,
                    CONCAT_WS(', ', i.adres, m.ad, ilce.ad, il.ad) AS adres,
@@ -86,6 +87,7 @@ public class KullaniciRandevuController {
     public Randevu randevuAl(@AuthenticationPrincipal OturumKullanici ben, @Valid @RequestBody RandevuIstegi istek) {
         record SahaBilgi(long isletmeId, boolean aktif) {
         }
+        // Saha satırını kilitler (FOR UPDATE), aynı anda iki kişi aynı saati alamasın
         SahaBilgi saha = jdbc.query("SELECT isletme_id, aktif FROM sahalar WHERE id = ? FOR UPDATE",
                         (rs, n) -> new SahaBilgi(rs.getLong("isletme_id"), rs.getBoolean("aktif")), istek.sahaId())
                 .stream().findFirst()
@@ -105,6 +107,7 @@ public class KullaniciRandevuController {
             throw IsKuraliHatasi.gecersiz("Bu saat geçti, başka bir saat seçin.");
         }
 
+        // Bu sahada o gün seçilen saatle çakışan aktif randevu var mı
         Integer cakisan = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM randevular
                 WHERE saha_id = ? AND tarih = ? AND durum = 'AKTIF'
@@ -116,6 +119,7 @@ public class KullaniciRandevuController {
 
         var anahtar = new GeneratedKeyHolder();
         try {
+            // Randevuyu ekler, benzersiz_randevu UNIQUE anahtarı son güvence
             jdbc.update(con -> {
                 var ps = con.prepareStatement("""
                         INSERT INTO randevular (saha_id, kullanici_id, tarih, baslangic, bitis, durum, aktif_anahtar)
@@ -136,6 +140,7 @@ public class KullaniciRandevuController {
 
     @GetMapping("/randevular")
     public List<Randevu> randevularim(@AuthenticationPrincipal OturumKullanici ben) {
+        // Kullanıcının randevuları, yeniden eskiye
         return jdbc.query(RANDEVU_SECIM + """
                 WHERE r.kullanici_id = ?
                 ORDER BY r.tarih DESC, r.baslangic DESC
@@ -153,6 +158,7 @@ public class KullaniciRandevuController {
         if (!r.iptalEdilebilir()) {
             throw IsKuraliHatasi.cakisma("Randevuya " + IPTAL_SON_SAAT + " saatten az kaldığı için iptal edilemez.");
         }
+        // Kullanıcı randevuyu iptal eder, aktif_anahtar NULL olunca saat boşa çıkar
         int guncellenen = jdbc.update("""
                 UPDATE randevular
                 SET durum = 'KULLANICI_IPTAL', aktif_anahtar = NULL
@@ -177,6 +183,7 @@ public class KullaniciRandevuController {
         }
         String metin = istek.yorum() == null || istek.yorum().isBlank() ? null : istek.yorum().strip();
         try {
+            // Randevuya yorum ekler (randevu_id UNIQUE, bir randevuya bir yorum)
             jdbc.update("INSERT INTO yorumlar (randevu_id, puan, yorum) VALUES (?, ?, ?)", id, istek.puan(), metin);
         } catch (DuplicateKeyException e) {
             throw IsKuraliHatasi.cakisma("Bu randevu için zaten yorum yaptınız.");
@@ -185,6 +192,7 @@ public class KullaniciRandevuController {
     }
 
     private Randevu getir(long id, long kullaniciId) {
+        // Randevuyu, bu kullanıcıya ait mi kontrol ederek getirir
         return jdbc.query(RANDEVU_SECIM + " WHERE r.id = ? AND r.kullanici_id = ?",
                         KullaniciRandevuController::satir, id, kullaniciId)
                 .stream().findFirst()

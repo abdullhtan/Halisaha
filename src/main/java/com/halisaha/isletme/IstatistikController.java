@@ -38,6 +38,7 @@ public class IstatistikController {
 
         Map<String, Object> cevap = new LinkedHashMap<>();
 
+        // Paneldeki özet kartlar: bugünkü, ileri tarihli ve bu ayki randevu, bu ayki gelir, ortalama puan, yorum sayısı, okunmamış mesaj, aktif saha (hepsi alt sorgu)
         cevap.put("kartlar", jdbc.queryForMap("""
                 SELECT
                   (SELECT COUNT(*) FROM randevular r JOIN sahalar s ON s.id = r.saha_id
@@ -65,6 +66,7 @@ public class IstatistikController {
                 isletmeId, isletmeId, isletmeId, isletmeId));
 
         YearMonth ilkAy = buAy.minusMonths(5);
+        // Son 6 ayın aylık randevu, iptal ve gelir toplamları (GROUP BY ay)
         List<Map<String, Object>> aylar = jdbc.queryForList("""
                 SELECT DATE_FORMAT(r.tarih, '%Y-%m') AS ay,
                        SUM(r.durum = 'AKTIF') AS aktif,
@@ -86,6 +88,7 @@ public class IstatistikController {
         }
         cevap.put("aylik", aylik);
 
+        // Hangi saatte kaç randevu alınmış
         cevap.put("saatler", jdbc.queryForList("""
                 SELECT TIME_FORMAT(r.baslangic, '%H:%i') AS saat, COUNT(*) AS adet
                 FROM randevular r
@@ -95,6 +98,7 @@ public class IstatistikController {
                 ORDER BY r.baslangic
                 """, isletmeId));
 
+        // Saha bazında randevu sayısı ve gelir
         cevap.put("sahalar", jdbc.queryForList("""
                 SELECT s.ad, s.aktif, COUNT(r.id) AS randevu, COALESCE(SUM(s.fiyat * (r.id IS NOT NULL)), 0) AS gelir
                 FROM sahalar s
@@ -104,6 +108,7 @@ public class IstatistikController {
                 ORDER BY randevu DESC, s.ad
                 """, isletmeId));
 
+        // En çok randevu alan 10 müşteri
         cevap.put("enCokRandevu", jdbc.queryForList("""
                 SELECT k.ad_soyad AS adSoyad, k.telefon, COUNT(*) AS randevu,
                        DATE_FORMAT(MAX(r.tarih), '%Y-%m-%d') AS sonRandevu
@@ -122,6 +127,7 @@ public class IstatistikController {
     @GetMapping("/yorumlar")
     public Map<String, Object> yorumlar(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long isletmeId) {
         isletmeler.sahipKontrolluGetir(isletmeId, ben.getId());
+        // İşletmeye yapılan tüm yorumlar, yorumu yapan kişi ve saha ile
         List<Map<String, Object>> liste = jdbc.queryForList("""
                 SELECT y.id, y.puan, y.yorum, y.olusturma,
                        k.ad_soyad AS kullaniciAd, s.ad AS saha, DATE_FORMAT(r.tarih, '%Y-%m-%d') AS randevuTarihi
@@ -137,6 +143,7 @@ public class IstatistikController {
         for (int p = 5; p >= 1; p--) {
             dagilim.put(p, 0);
         }
+        // Puan dağılımı: 1-5 arası her puandan kaç yorum var
         jdbc.query("""
                 SELECT y.puan, COUNT(*) AS adet
                 FROM yorumlar y

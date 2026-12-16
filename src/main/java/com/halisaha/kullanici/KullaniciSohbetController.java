@@ -43,6 +43,7 @@ public class KullaniciSohbetController {
 
     @GetMapping("/sohbetler")
     public List<Map<String, Object>> sohbetler(@AuthenticationPrincipal OturumKullanici ben) {
+        // Kullanıcının sohbetleri, son mesaj ve okunmamış mesaj sayısıyla
         return jdbc.queryForList("""
                 SELECT so.id, i.id AS isletmeId, i.ad AS isletmeAd, i.telefon AS isletmeTelefon,
                        son.icerik AS sonMesaj, son.gonderim AS sonMesajZamani,
@@ -72,6 +73,7 @@ public class KullaniciSohbetController {
 
     @GetMapping("/okunmamis")
     public Map<String, Object> okunmamis(@AuthenticationPrincipal OturumKullanici ben) {
+        // Kullanıcının toplam okunmamış mesaj sayısı
         Integer adet = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM mesajlar m
                 JOIN sohbetler so ON so.id = m.sohbet_id

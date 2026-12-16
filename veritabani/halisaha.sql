@@ -1,7 +1,7 @@
 -- Halı Saha Randevu Sistemi - veritabanı yapısı (MySQL 8)
--- Sadece tablolar, veri yok.
+
 -- Çalıştırma: mysql -u root -p < veritabani/halisaha.sql
---   ya da Workbench'te dosyayı açıp hepsini çalıştır.
+
 
 CREATE DATABASE IF NOT EXISTS halisaha
   DEFAULT CHARACTER SET utf8mb4

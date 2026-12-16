@@ -15,6 +15,7 @@ import com.halisaha.ortak.Saat;
 @Repository
 public class IsletmeDeposu {
 
+    // İşletmeyi mahalle, ilçe ve il adlarıyla getiren ortak SELECT (isletmeler-mahalleler-ilceler-iller JOIN)
     private static final String SECIM = """
             SELECT i.id, i.sahip_id, i.ad, i.aciklama, i.telefon, i.adres,
                    i.mahalle_id, m.ad AS mahalle, ilce.id AS ilce_id, ilce.ad AS ilce, il.id AS il_id, il.ad AS il,
@@ -32,20 +33,24 @@ public class IsletmeDeposu {
     }
 
     public List<Isletme> sahibinIsletmeleri(long sahipId) {
+        // İşletme sahibinin kendi işletmeleri
         return jdbc.query(SECIM + " WHERE i.sahip_id = ? ORDER BY i.id", IsletmeDeposu::satir, sahipId);
     }
 
     public Optional<Isletme> bul(long id) {
+        // Tek bir işletmeyi id ile getirir
         return jdbc.query(SECIM + " WHERE i.id = ?", IsletmeDeposu::satir, id).stream().findFirst();
     }
 
     public boolean mahalleVarMi(int mahalleId) {
+        // Seçilen mahalle tabloda var mı kontrol eder
         Integer adet = jdbc.queryForObject("SELECT COUNT(*) FROM mahalleler WHERE id = ?", Integer.class, mahalleId);
         return adet != null && adet > 0;
     }
 
     public long ekle(long sahipId, IsletmeIstegi b) {
         var anahtar = new GeneratedKeyHolder();
+        // Yeni işletme ekler, durum BEKLEMEDE başlar (admin onaylayınca sitede görünür)
         jdbc.update(con -> {
             var ps = con.prepareStatement("""
                     INSERT INTO isletmeler
@@ -70,6 +75,7 @@ public class IsletmeDeposu {
     }
 
     public void guncelle(long id, IsletmeIstegi b, String durum) {
+        // İşletme bilgilerini günceller
         jdbc.update("""
                 UPDATE isletmeler
                 SET ad = ?, aciklama = ?, telefon = ?, adres = ?, mahalle_id = ?, enlem = ?, boylam = ?,
@@ -83,10 +89,12 @@ public class IsletmeDeposu {
     }
 
     public int durumDegistir(long id, String durum) {
+        // Admin onaylayınca ya da reddedince işletmenin durumunu değiştirir
         return jdbc.update("UPDATE isletmeler SET durum = ? WHERE id = ?", durum, id);
     }
 
     public List<java.util.Map<String, Object>> adminListesi(String durum) {
+        // Admin listesi: işletme, sahibinin bilgileri ve saha sayısı (alt sorgu ile)
         String sql = """
                 SELECT i.id, i.ad, i.durum, i.telefon, i.adres, i.olusturma,
                        m.ad AS mahalle, ilce.ad AS ilce, il.ad AS il,
@@ -99,12 +107,15 @@ public class IsletmeDeposu {
                 JOIN iller il     ON il.id = ilce.il_id
                 """;
         if (durum == null) {
+            // Filtre yoksa hepsi gelir, FIELD ile önce bekleyenler sıralanır
             return jdbc.queryForList(sql + " ORDER BY FIELD(i.durum, 'BEKLEMEDE', 'ONAYLI', 'REDDEDILDI'), i.olusturma DESC");
         }
+        // Sadece seçilen durumdaki işletmeler
         return jdbc.queryForList(sql + " WHERE i.durum = ? ORDER BY i.olusturma DESC", durum);
     }
 
     public List<int[]> gelecekAktifRandevuSaatleri(long isletmeId) {
+        // İşletmenin ileri tarihli aktif randevu saatleri (çalışma saati değişince bu randevular yeni saatlere uyuyor mu diye bakılır)
         return jdbc.query("""
                 SELECT r.baslangic, r.bitis
                 FROM randevular r

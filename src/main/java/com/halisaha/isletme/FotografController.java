@@ -52,6 +52,7 @@ public class FotografController {
     @GetMapping("/isletmeler/{isletmeId}/fotograflar")
     public List<Fotograf> listele(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long isletmeId) {
         isletmeler.sahipKontrolluGetir(isletmeId, ben.getId());
+        // İşletmenin fotoğraflarını listeler
         return jdbc.query("""
                 SELECT id, dosya_yolu, olusturma FROM isletme_fotograflari
                 WHERE isletme_id = ? ORDER BY id
@@ -69,6 +70,7 @@ public class FotografController {
         if (dosya.isEmpty()) {
             throw IsKuraliHatasi.gecersiz("Dosya seçilmedi.");
         }
+        // Fotoğraf sınırı (20) dolmuş mu diye sayar
         Integer adet = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM isletme_fotograflari WHERE isletme_id = ?", Integer.class, isletmeId);
         if (adet != null && adet >= EN_FAZLA_FOTOGRAF) {
@@ -86,6 +88,7 @@ public class FotografController {
         }
         String dosyaYolu = "uploads/" + klasorAdi + "/" + dosyaAdi;
         try {
+            // Diske kaydedilen fotoğrafın yolunu tabloya ekler
             jdbc.update("INSERT INTO isletme_fotograflari (isletme_id, dosya_yolu) VALUES (?, ?)", isletmeId, dosyaYolu);
         } catch (RuntimeException e) {
             Files.deleteIfExists(hedef);
@@ -95,6 +98,7 @@ public class FotografController {
 
     @DeleteMapping("/fotograflar/{fotoId}")
     public void sil(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long fotoId) {
+        // Silinecek fotoğraf bu kullanıcının işletmesine mi ait, dosya yolunu getirir
         List<String> yol = jdbc.query("""
                 SELECT f.dosya_yolu FROM isletme_fotograflari f
                 JOIN isletmeler i ON i.id = f.isletme_id
@@ -103,6 +107,7 @@ public class FotografController {
         if (yol.isEmpty()) {
             throw IsKuraliHatasi.bulunamadi("Fotoğraf bulunamadı.");
         }
+        // Fotoğraf kaydını siler
         jdbc.update("DELETE FROM isletme_fotograflari WHERE id = ?", fotoId);
         dosyayiSil(yol.get(0));
     }

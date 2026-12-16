@@ -55,6 +55,7 @@ public class SahaController {
     @GetMapping("/isletmeler/{isletmeId}/sahalar")
     public List<Saha> listele(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long isletmeId) {
         isletmeler.sahipKontrolluGetir(isletmeId, ben.getId());
+        // Sahaları ileri tarihli ve toplam randevu sayısıyla listeler (randevusu olmayan saha da gelsin diye LEFT JOIN)
         return jdbc.query("""
                 SELECT s.id, s.isletme_id, s.ad, s.fiyat, s.aktif,
                        COUNT(CASE WHEN r.durum = 'AKTIF' AND r.tarih >= ? THEN 1 END) AS gelecek,
@@ -77,6 +78,7 @@ public class SahaController {
                      @Valid @RequestBody SahaIstegi b) {
         isletmeler.sahipKontrolluGetir(isletmeId, ben.getId());
         adTekrarKontrol(isletmeId, b.ad().trim(), 0);
+        // Yeni saha ekler
         jdbc.update("INSERT INTO sahalar (isletme_id, ad, fiyat, aktif) VALUES (?, ?, ?, ?)",
                 isletmeId, b.ad().trim(), b.fiyat(), b.aktif() == null || b.aktif());
     }
@@ -89,6 +91,7 @@ public class SahaController {
         adTekrarKontrol(isletmeId, b.ad().trim(), sahaId);
         boolean aktif = b.aktif() == null || b.aktif();
         if (!aktif) {
+            // Saha pasif yapılmadan önce ileri tarihli aktif randevusu var mı diye sayar
             Integer gelecek = jdbc.queryForObject("""
                     SELECT COUNT(*) FROM randevular
                     WHERE saha_id = ? AND durum = 'AKTIF' AND tarih >= ?
@@ -98,6 +101,7 @@ public class SahaController {
                         + " ileri tarihli aktif randevu var. Pasif yapmadan önce bu randevuları iptal edin.");
             }
         }
+        // Sahanın adını, fiyatını ve aktifliğini günceller
         jdbc.update("UPDATE sahalar SET ad = ?, fiyat = ?, aktif = ? WHERE id = ?",
                 b.ad().trim(), b.fiyat(), aktif, sahaId);
     }
@@ -106,14 +110,17 @@ public class SahaController {
     @Transactional
     public void sil(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long sahaId) {
         sahaninIsletmesi(sahaId, ben.getId());
+        // Sahanın hiç randevusu var mı (varsa silinmez, randevu geçmişi kaybolmasın)
         Integer randevu = jdbc.queryForObject("SELECT COUNT(*) FROM randevular WHERE saha_id = ?", Integer.class, sahaId);
         if (randevu != null && randevu > 0) {
             throw IsKuraliHatasi.cakisma("Bu sahanın randevu geçmişi var, silinemez. Bunun yerine pasif yapabilirsiniz.");
         }
+        // Randevusu olmayan sahayı siler
         jdbc.update("DELETE FROM sahalar WHERE id = ?", sahaId);
     }
 
     private long sahaninIsletmesi(long sahaId, long sahipId) {
+        // Saha bu kullanıcının işletmesine mi ait, kontrol edip işletme id'sini döner
         List<Long> id = jdbc.query("""
                 SELECT s.isletme_id FROM sahalar s
                 JOIN isletmeler i ON i.id = s.isletme_id
@@ -126,6 +133,7 @@ public class SahaController {
     }
 
     private void adTekrarKontrol(long isletmeId, String ad, long haricSahaId) {
+        // Aynı işletmede aynı adda başka saha var mı (düzenlenen sahanın kendisi hariç)
         Integer adet = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM sahalar WHERE isletme_id = ? AND ad = ? AND id <> ?",
                 Integer.class, isletmeId, ad, haricSahaId);

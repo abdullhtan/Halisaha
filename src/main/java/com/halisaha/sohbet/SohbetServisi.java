@@ -27,7 +27,9 @@ public class SohbetServisi {
 
     @Transactional
     public long sohbetBulVeyaAc(long kullaniciId, long isletmeId) {
+        // Sohbet yoksa açar, varsa INSERT IGNORE sayesinde hata vermeden geçer
         jdbc.update("INSERT IGNORE INTO sohbetler (kullanici_id, isletme_id) VALUES (?, ?)", kullaniciId, isletmeId);
+        // Sohbetin id'sini döner
         return jdbc.queryForObject("SELECT id FROM sohbetler WHERE kullanici_id = ? AND isletme_id = ?",
                 Long.class, kullaniciId, isletmeId);
     }
@@ -35,8 +37,10 @@ public class SohbetServisi {
     @Transactional
     public List<Mesaj> mesajlar(long sohbetId, long benId, long sonId) {
         taraflariKontrolEt(sohbetId, benId);
+        // Karşı tarafın mesajlarını okundu yapar
         jdbc.update("UPDATE mesajlar SET okundu = 1 WHERE sohbet_id = ? AND gonderen_id <> ? AND okundu = 0",
                 sohbetId, benId);
+        // Sohbetteki mesajlar (sonId'den sonrakiler, yeni mesajları çekmek için)
         return jdbc.query("""
                 SELECT m.id, m.gonderen_id, k.ad_soyad, m.icerik, m.okundu, m.gonderim
                 FROM mesajlar m
@@ -61,10 +65,12 @@ public class SohbetServisi {
         if (metin.length() > 2000) {
             throw IsKuraliHatasi.gecersiz("Mesaj en fazla 2000 karakter olabilir.");
         }
+        // Yeni mesaj ekler
         jdbc.update("INSERT INTO mesajlar (sohbet_id, gonderen_id, icerik) VALUES (?, ?, ?)", sohbetId, benId, metin);
     }
 
     private void taraflariKontrolEt(long sohbetId, long benId) {
+        // Sohbetin kullanıcısını ve işletme sahibini getirir, başkası okuyamasın
         Taraflar t = jdbc.query("""
                 SELECT so.kullanici_id, i.sahip_id
                 FROM sohbetler so

@@ -1,11 +1,6 @@
 -- Halı Saha Randevu Sistemi - ilçe ve mahalle listesi (Türkiye geneli)
--- halisaha.sql ve baslangic_verisi.sql'den SONRA bir kez çalıştırın. Tekrar çalıştırmak zarar vermez:
--- zaten var olan ilçe / mahalleler yeniden eklenmez.
---   mysql -u root -p --default-character-set=utf8mb4 -e "source veritabani/konum_verisi.sql"
---
--- Kaynak: github.com/ayhanbaris/il-ilce-semt-mahalle-veritabani (2021, Unlicense / kamu malı).
--- Düzenleme: il id'leri plaka koduna çevrildi, "Mah" -> "Mahallesi", tekrarlar çıkarıldı.
--- 973 ilçe, 73271 mahalle / köy.
+
+-- Kaynak: github.com/ayhanbaris/il-ilce-semt-mahalle-veritabani 
 
 USE halisaha;
 SET NAMES utf8mb4;

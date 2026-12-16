@@ -38,6 +38,7 @@ public class IsletmeSohbetController {
     @GetMapping("/isletmeler/{isletmeId}/sohbetler")
     public List<Map<String, Object>> sohbetler(@AuthenticationPrincipal OturumKullanici ben, @PathVariable long isletmeId) {
         isletmeler.sahipKontrolluGetir(isletmeId, ben.getId());
+        // İşletmenin sohbetleri, son mesaj (MAX id alt sorgusu) ve okunmamış mesaj sayısıyla
         return jdbc.queryForList("""
                 SELECT so.id, k.ad_soyad AS kullaniciAd, k.telefon AS kullaniciTelefon,
                        son.icerik AS sonMesaj, son.gonderim AS sonMesajZamani,

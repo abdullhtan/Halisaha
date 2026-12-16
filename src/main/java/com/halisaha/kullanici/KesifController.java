@@ -45,6 +45,7 @@ public class KesifController {
     public record Yorum(long id, int puan, String yorum, LocalDateTime olusturma, String kullanici, String saha) {
     }
 
+    // İşletmenin ortalama puanı ve yorum sayısı (yorumlar -> randevular -> sahalar üzerinden alt sorgu)
     private static final String PUAN_ALT_SORGULARI = """
             (SELECT ROUND(AVG(y.puan), 1) FROM yorumlar y
                JOIN randevular r ON r.id = y.randevu_id
@@ -65,6 +66,7 @@ public class KesifController {
     }
 
     private static String benzer(String sutun) {
+        // Arama koşulu: ı/I/İ farkını ve aksanları yok sayan LIKE
         return "REPLACE(REPLACE(REPLACE(" + sutun + ", 'ı', 'i'), 'I', 'i'), 'İ', 'i') COLLATE utf8mb4_0900_ai_ci LIKE ?";
     }
 
@@ -73,6 +75,7 @@ public class KesifController {
                                  @RequestParam(required = false) Integer ilceId,
                                  @RequestParam(required = false) Integer mahalleId,
                                  @RequestParam(required = false) String q) {
+        // İşletme arama: onaylı işletmeler en düşük fiyat, saha sayısı, kapak fotoğrafı ve puanla; il/ilçe/mahalle ve metin filtresi sonradan eklenir
         StringBuilder sql = new StringBuilder("""
                 SELECT i.id, i.ad, i.adres, i.enlem, i.boylam,
                        m.ad AS mahalle, ilce.ad AS ilce, il.ad AS il,
@@ -124,10 +127,12 @@ public class KesifController {
     public Map<String, Object> detay(@PathVariable long id) {
         Isletme i = onayliIsletme(id);
 
+        // İşletme sayfasındaki fotoğraflar
         List<String> fotograflar = jdbc.query(
                 "SELECT dosya_yolu FROM isletme_fotograflari WHERE isletme_id = ? ORDER BY id",
                 (rs, n) -> "/" + rs.getString(1), id);
 
+        // İşletmenin ortalama puanı ve yorum sayısı
         Map<String, Object> puan = jdbc.queryForMap("SELECT " + PUAN_ALT_SORGULARI
                 + " FROM isletmeler i WHERE i.id = ?", id);
 
@@ -162,6 +167,7 @@ public class KesifController {
 
         var bloklar = BlokHesaplayici.bloklar(i.acilisDakika(), i.kapanisDakika(), i.blokDakika());
 
+        // Seçilen gündeki dolu saatler (boş/dolu tablosu bunlardan hesaplanır)
         List<long[]> doluAraliklar = jdbc.query("""
                 SELECT r.saha_id, r.baslangic, r.bitis
                 FROM randevular r
@@ -195,6 +201,7 @@ public class KesifController {
     @GetMapping("/{id}/yorumlar")
     public List<Yorum> yorumlar(@PathVariable long id) {
         onayliIsletme(id);
+        // İşletme sayfasındaki son 100 yorum
         return jdbc.query("""
                 SELECT y.id, y.puan, y.yorum, y.olusturma, k.ad_soyad, s.ad AS saha
                 FROM yorumlar y
@@ -228,6 +235,7 @@ public class KesifController {
     }
 
     private List<Saha> aktifSahalar(long isletmeId) {
+        // İşletmenin aktif sahaları
         return jdbc.query("SELECT id, ad, fiyat FROM sahalar WHERE isletme_id = ? AND aktif = 1 ORDER BY ad",
                 (rs, n) -> new Saha(rs.getLong("id"), rs.getString("ad"), rs.getBigDecimal("fiyat")), isletmeId);
     }

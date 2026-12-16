@@ -18,6 +18,7 @@ public class KullaniciDeposu {
     }
 
     public Optional<OturumKullanici> epostaIleBul(String eposta) {
+        // Giriş yaparken e-postaya göre kullanıcıyı ve şifre hash'ini getirir
         return jdbc.query("""
                 SELECT id, ad_soyad, eposta, sifre, rol
                 FROM kullanicilar
@@ -29,12 +30,14 @@ public class KullaniciDeposu {
     }
 
     public boolean epostaVarMi(String eposta) {
+        // Kayıt olurken bu e-posta daha önce alınmış mı diye sayar
         Integer adet = jdbc.queryForObject("SELECT COUNT(*) FROM kullanicilar WHERE eposta = ?", Integer.class, eposta);
         return adet != null && adet > 0;
     }
 
     public long ekle(String adSoyad, String eposta, String sifreHash, String telefon, String rol) {
         var anahtar = new GeneratedKeyHolder();
+        // Yeni kullanıcıyı ekler ve oluşan id'yi geri alır (şifre BCrypt hash'i olarak kaydedilir)
         jdbc.update(con -> {
             var ps = con.prepareStatement("""
                     INSERT INTO kullanicilar (ad_soyad, eposta, sifre, telefon, rol)

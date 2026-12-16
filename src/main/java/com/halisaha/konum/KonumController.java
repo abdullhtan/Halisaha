@@ -34,24 +34,28 @@ public class KonumController {
 
     @GetMapping("/iller")
     public List<Secenek> iller() {
+        // İl listesi
         return jdbc.query("SELECT id, ad FROM iller ORDER BY ad",
                 (rs, i) -> new Secenek(rs.getInt("id"), rs.getString("ad")));
     }
 
     @GetMapping("/iller/{ilId}/ilceler")
     public List<Secenek> ilceler(@PathVariable int ilId) {
+        // Seçilen ilin ilçeleri
         return jdbc.query("SELECT id, ad FROM ilceler WHERE il_id = ? ORDER BY ad",
                 (rs, i) -> new Secenek(rs.getInt("id"), rs.getString("ad")), ilId);
     }
 
     @GetMapping("/ilceler/{ilceId}/mahalleler")
     public List<Secenek> mahalleler(@PathVariable int ilceId) {
+        // Seçilen ilçenin mahalleleri
         return jdbc.query("SELECT id, ad FROM mahalleler WHERE ilce_id = ? ORDER BY ad",
                 (rs, i) -> new Secenek(rs.getInt("id"), rs.getString("ad")), ilceId);
     }
 
     @GetMapping("/mahalleler/{mahalleId}")
     public Map<String, Object> mahalle(@PathVariable int mahalleId) {
+        // Mahallenin ilçe ve il bilgisi
         return jdbc.queryForMap("""
                 SELECT m.id AS mahalleId, m.ad AS mahalle,
                        ilce.id AS ilceId, ilce.ad AS ilce,

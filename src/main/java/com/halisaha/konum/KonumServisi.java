@@ -24,11 +24,13 @@ public class KonumServisi {
     }
 
     public Eslesme eslestir(int ilId, List<String> ilceAdaylari, List<String> mahalleAdaylari) {
+        // Haritadan seçilen konumun ilini bulur
         List<Kayit> il = jdbc.query("SELECT id, ad FROM iller WHERE id = ?",
                 (rs, i) -> new Kayit(rs.getInt(1), rs.getString(2)), ilId);
         if (il.isEmpty()) {
             return new Eslesme(null, null, null);
         }
+        // O ilin ilçeleri (adla eşleştirmek için)
         List<Kayit> ilceler = jdbc.query("SELECT id, ad FROM ilceler WHERE il_id = ?",
                 (rs, i) -> new Kayit(rs.getInt(1), rs.getString(2)), ilId);
         Kayit ilce = bul(ilceler, ilceAdaylari);
@@ -43,6 +45,7 @@ public class KonumServisi {
         if (ilce == null) {
             return new Eslesme(ilId, null, null);
         }
+        // O ilçenin mahalleleri
         List<Kayit> mahalleler = jdbc.query("SELECT id, ad FROM mahalleler WHERE ilce_id = ?",
                 (rs, i) -> new Kayit(rs.getInt(1), rs.getString(2)), ilce.id());
         Kayit mahalle = bul(mahalleler, mahalleAdaylari);
